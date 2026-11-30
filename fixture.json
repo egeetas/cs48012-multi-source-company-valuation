@@ -11,6 +11,13 @@
       "report_year": 2024,
       "url": "https://www.sec.gov/Archives/edgar/data/66740/000006674025000006/mmm-20241231.htm",
       "section": "Consolidated Statement of Income (Loss)"
+    },
+    {
+      "id": "apple_2024_10k",
+      "report_year": 2024,
+      "accession": "0000320193-24-000123",
+      "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm",
+      "section": "Consolidated Statements of Operations"
     }
   ],
   "records": [
@@ -52,6 +59,58 @@
       "value": 24575,
       "scope": "continuing_operations",
       "filing_id": "annual_2024"
+    },
+    {
+      "id": "apple_net_sales_2023",
+      "company": "Apple",
+      "cik": "0000320193",
+      "metric": "net_sales",
+      "year": 2023,
+      "start": "2022-09-25",
+      "end": "2023-09-30",
+      "unit": "USD millions",
+      "value": 383285,
+      "scope": "consolidated",
+      "filing_id": "apple_2024_10k"
+    },
+    {
+      "id": "apple_net_sales_2024",
+      "company": "Apple",
+      "cik": "0000320193",
+      "metric": "net_sales",
+      "year": 2024,
+      "start": "2023-10-01",
+      "end": "2024-09-28",
+      "unit": "USD millions",
+      "value": 391035,
+      "scope": "consolidated",
+      "filing_id": "apple_2024_10k"
+    },
+    {
+      "id": "apple_operating_income_2023",
+      "company": "Apple",
+      "cik": "0000320193",
+      "metric": "operating_income",
+      "year": 2023,
+      "start": "2022-09-25",
+      "end": "2023-09-30",
+      "unit": "USD millions",
+      "value": 114301,
+      "scope": "consolidated",
+      "filing_id": "apple_2024_10k"
+    },
+    {
+      "id": "apple_operating_income_2024",
+      "company": "Apple",
+      "cik": "0000320193",
+      "metric": "operating_income",
+      "year": 2024,
+      "start": "2023-10-01",
+      "end": "2024-09-28",
+      "unit": "USD millions",
+      "value": 123216,
+      "scope": "consolidated",
+      "filing_id": "apple_2024_10k"
     }
   ],
   "evidence": [
@@ -77,6 +136,42 @@
         "current_2024"
       ],
       "summary": "The net sales table presents the fiscal-year amounts for the reporting periods side by side."
+    },
+    {
+      "id": "apple_net_sales_amounts",
+      "kind": "amounts",
+      "filing_id": "apple_2024_10k",
+      "section": "Consolidated Statements of Operations — Total net sales",
+      "record_ids": [
+        "apple_net_sales_2023",
+        "apple_net_sales_2024"
+      ],
+      "summary": "The Total net sales row presents FY2023 and FY2024 in millions of US dollars."
+    },
+    {
+      "id": "apple_operating_income_amounts",
+      "kind": "amounts",
+      "filing_id": "apple_2024_10k",
+      "section": "Consolidated Statements of Operations — Operating income",
+      "record_ids": [
+        "apple_operating_income_2023",
+        "apple_operating_income_2024"
+      ],
+      "summary": "The Operating income row presents FY2023 and FY2024 in millions of US dollars."
+    },
+    {
+      "id": "apple_scope",
+      "kind": "scope",
+      "filing_id": "apple_2024_10k",
+      "section": "Consolidated Statements of Operations; Note 1 — Summary of Significant Accounting Policies",
+      "scope": "consolidated",
+      "record_ids": [
+        "apple_net_sales_2023",
+        "apple_net_sales_2024",
+        "apple_operating_income_2023",
+        "apple_operating_income_2024"
+      ],
+      "summary": "The comparative columns cover the consolidated company. FY2023 spans 53 weeks and FY2024 spans 52 weeks."
     }
   ]
 }

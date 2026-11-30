@@ -26,3 +26,17 @@ The rule-based control was implemented and tested. The evidence links are manual
 
 - [3M FY2023 Annual Report — Consolidated Statement of Income (Loss)](https://www.sec.gov/Archives/edgar/data/66740/000130817924000309/mmm4298631-ars.pdf)
 - [3M FY2024 Form 10-K — income statement, Note 2 and Note 3](https://www.sec.gov/Archives/edgar/data/66740/000006674025000006/mmm-20241231.htm)
+
+## Extended financial-input checks
+
+The comparison engine now lives in `comparison.py`, independently of terminal presentation. The same rule supports 3M's calendar fiscal years and Apple's 52/53-week fiscal years. It requires consecutive full-year date ranges, matching issuer and units, the requested scope, and evidence for both amounts. Missing or ambiguous evidence produces a warning with no percentage.
+
+```sh
+python3 -B demo.py --company Apple --scope consolidated --metric net_sales --metric operating_income
+python3 -B demo.py --company Apple --scope consolidated --metric operating_income --json
+python3 -B -m unittest -v
+```
+
+Apple's FY2024 filing shows consolidated net sales up 2.02% and operating income up 7.80% from FY2023. These are reported year-over-year changes, not growth adjusted for the extra week in FY2023. Apple is an additional documented example, not an independent accuracy benchmark. The offline fixture was checked against the [FY2024 Form 10-K](https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm) and [SEC Company Facts](https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json). No network requests are made by the demo itself.
+
+JSON output includes the selected records, filing and evidence on success. The process exits with status 1 if any requested metric cannot be compared. Source mapping is still manually curated. A model, automatic document parsing, and a valuation engine remain outside this version.
