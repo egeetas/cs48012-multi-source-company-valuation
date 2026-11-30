@@ -1,0 +1,82 @@
+{
+  "filings": [
+    {
+      "id": "annual_2023",
+      "report_year": 2023,
+      "url": "https://www.sec.gov/Archives/edgar/data/66740/000130817924000309/mmm4298631-ars.pdf",
+      "section": "Consolidated Statement of Income (Loss)"
+    },
+    {
+      "id": "annual_2024",
+      "report_year": 2024,
+      "url": "https://www.sec.gov/Archives/edgar/data/66740/000006674025000006/mmm-20241231.htm",
+      "section": "Consolidated Statement of Income (Loss)"
+    }
+  ],
+  "records": [
+    {
+      "id": "as_reported_2023",
+      "company": "3M",
+      "cik": "0000066740",
+      "metric": "net_sales",
+      "year": 2023,
+      "start": "2023-01-01",
+      "end": "2023-12-31",
+      "unit": "USD millions",
+      "value": 32681,
+      "scope": "including_health_care",
+      "filing_id": "annual_2023"
+    },
+    {
+      "id": "comparative_2023",
+      "company": "3M",
+      "cik": "0000066740",
+      "metric": "net_sales",
+      "year": 2023,
+      "start": "2023-01-01",
+      "end": "2023-12-31",
+      "unit": "USD millions",
+      "value": 24610,
+      "scope": "continuing_operations",
+      "filing_id": "annual_2024"
+    },
+    {
+      "id": "current_2024",
+      "company": "3M",
+      "cik": "0000066740",
+      "metric": "net_sales",
+      "year": 2024,
+      "start": "2024-01-01",
+      "end": "2024-12-31",
+      "unit": "USD millions",
+      "value": 24575,
+      "scope": "continuing_operations",
+      "filing_id": "annual_2024"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "scope_note",
+      "kind": "scope",
+      "filing_id": "annual_2024",
+      "section": "Note 2 — Discontinued Operations",
+      "scope": "continuing_operations",
+      "record_ids": [
+        "comparative_2023",
+        "current_2024"
+      ],
+      "summary": "3M separated its Health Care business as Solventum and presents its historical results as discontinued operations."
+    },
+    {
+      "id": "revenue_note",
+      "kind": "amounts",
+      "filing_id": "annual_2024",
+      "section": "Note 3 — Revenue",
+      "record_ids": [
+        "comparative_2023",
+        "current_2024"
+      ],
+      "summary": "The net sales table presents the fiscal-year amounts for the reporting periods side by side."
+    }
+  ]
+}
