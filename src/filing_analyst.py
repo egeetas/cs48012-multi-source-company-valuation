@@ -673,6 +673,18 @@ def build_scratchpad(state: dict) -> str:
         for a in anomalies:
             sections.append(f"  [{a.get('severity', '?')}] {a.get('description', '')}")
 
+    # Findings of the anomaly investigator, verified against the 10-K by the evidence gate
+    investigation = state.get("investigation") or {}
+    if investigation.get("signals"):
+        sections.append("\n## Anomaly Investigation (10-K evidence, verified)")
+        for finding in investigation.get("findings", []):
+            cited = ", ".join(sorted({e["section"] for e in finding.get("evidence", [])})) or "no evidence"
+            sections.append(f"  {finding['signal_id']} {finding['status']}: {finding.get('cause', '')} [{cited}]")
+            if finding.get("adjustment"):
+                sections.append(f"    Verified adjustment: {json.dumps(finding['adjustment'])}")
+        if investigation.get("unresolved"):
+            sections.append(f"  Unresolved signals: {', '.join(investigation['unresolved'])}")
+
     # Historical data (for data analysis tools)
     historical = state.get("historical") or state.get("financials", {}).get("historical", {})
 

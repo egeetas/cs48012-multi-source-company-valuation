@@ -270,6 +270,10 @@ class ValuationState(TypedDict):
     valuation_method_errors: dict[str, str]
     evidence_sensitivity: dict[str, Any]
 
+    # Anomaly investigation (signals → bounded ReAct → evidence gate GE)
+    investigation: dict[str, Any]
+    normalized_valuation: dict[str, Any]   # plan methods on GE-verified adjusted figures
+
     # Report
     report: str
 
