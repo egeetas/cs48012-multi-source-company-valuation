@@ -1,0 +1,238 @@
+{
+ "case": "HON FY2025",
+ "model": "gpt-6.2-sol",
+ "recorded": "2026-12-01",
+ "outcome": {
+  "status": "completed",
+  "tool_calls": 14,
+  "usage": {
+   "input_tokens": 65338,
+   "output_tokens": 1235
+  },
+  "grades": [
+   {
+    "kind": "below_operating_line_gap",
+    "signal_id": "S1",
+    "grade": "correct",
+    "reason": "explained",
+    "required": false
+   },
+   {
+    "kind": "discontinued_operations",
+    "signal_id": "S2",
+    "grade": "correct",
+    "reason": "explained, no adjustment",
+    "required": true
+   }
+  ],
+  "findings": [
+   {
+    "signal_id": "S1",
+    "status": "explained",
+    "cause": "The filing's bridge to pretax continuing income includes $724 million of goodwill impairment and $270 million of held-for-sale impairment (versus zero and $219 million), $1.344 billion of interest and financial charges (up $296 million, primarily from August 2024 debt issuance), and $1.247 billion of other income (up $404 million, with the one-time Resideo gain partly offset by higher divestiture costs). Lower tax expense partly cushioned the decline, while discontinued-operations profit fell from $745 million to $304 million; the proposed add-back is only for the one-time goodwill write-down triggered by the held-for-sale classification, not ongoing financing costs.",
+    "adjustment": {
+     "type": "exclude_non_recurring",
+     "amount": 724000000.0,
+     "direction": "add_back"
+    },
+    "evidence": [
+     "P1528",
+     "P1252",
+     "P1254",
+     "P0481",
+     "P1253",
+     "P3038",
+     "P0474",
+     "P1258",
+     "P1262"
+    ]
+   },
+   {
+    "signal_id": "S2",
+    "status": "explained",
+    "cause": "Honeywell spun off Advanced Materials as Solstice Advanced Materials, Inc. on October 30, 2025. Prior periods are comparable in classification because all periods presented report the business as discontinued, but the 2025 discontinued result does not represent a full year of Honeywell ownership.",
+    "adjustment": null,
+    "evidence": [
+     "P1723",
+     "P1725",
+     "P1262"
+    ]
+   }
+  ]
+ },
+ "steps": [
+  {
+   "observation": "e1e8d833d6ceaea81d8a75e63d5071c6b9d25f1ce5b6c18e1c4076cb6cd90b4c",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_44d8d0a836fa42df802c654262e16fab",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"Other (income) expense\",\"section\":\"Item 7\"}"
+    }
+   ]
+  },
+  {
+   "observation": "da1e1dbd1d3f4d7a5bedf37613220fdf7d998c366f93550efcac424b1fd05e11",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_db7f0c24e0864a90ac5cb73a1fced88f",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"Other income\"}"
+    }
+   ]
+  },
+  {
+   "observation": "6ff7a070b57012390b3f79a73cb8609c9df3849e309c3b989952e1b6807ab241",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_de1802a121854a24bf2ffb88da78f926",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"Other (income) expense\"}"
+    }
+   ]
+  },
+  {
+   "observation": "111dd72a74a4441cf6bc2ae8390f337454ced7475ee23f391caadd04d609f581",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_08201ba72a1743b3a592ddbb8e61c6e0",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"interest and other financial charges\"}"
+    }
+   ]
+  },
+  {
+   "observation": "e4b05c0d2584d20ca25389e2b72be57f1bf59c10263a68ea971cc0db7dc507ce",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_02bb91cf33ed47acaf5d45dbf4d56d6f",
+     "name": "read_paragraphs",
+     "arguments": "{\"start_id\":\"P0479\",\"count\":10}"
+    }
+   ]
+  },
+  {
+   "observation": "7433e85beeafd95c908d289678dd353b5e38e721f5d41a1d0bfbe2268c83ee45",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_85e7770ea5ee4d67b66033092fe8ebc0",
+     "name": "read_paragraphs",
+     "arguments": "{\"start_id\":\"P0466\",\"count\":10}"
+    }
+   ]
+  },
+  {
+   "observation": "6677f3f9302dc5b3609585de37feda2671482335bea89f43bc295dc9297e21aa",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_da7618327b7d47ff98dfd1519f1ae485",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"net income attributable\"}"
+    }
+   ]
+  },
+  {
+   "observation": "5661e846ec67c7b93074af45b4d04745dc204b6d096316b1fc728bd585ce4efc",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_a33a201c0815498d87c2f5a52d577c75",
+     "name": "read_paragraphs",
+     "arguments": "{\"start_id\":\"P1256\",\"count\":10}"
+    }
+   ]
+  },
+  {
+   "observation": "fa2d76631a84c0df12e8393efb2514e7c3d502cc01dc109a130728808e371316",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_a56e1702c9cd4d4a9c97848b42f6d70e",
+     "name": "read_paragraphs",
+     "arguments": "{\"start_id\":\"P1246\",\"count\":10}"
+    }
+   ]
+  },
+  {
+   "observation": "59112e8d55df6243acb174cb1704ae2707b1b31286c36307a27e0eb0c1b867f6",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_fd329da3b129468bace420e5bcdb53c6",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"Solstice\",\"section\":\"Note 2\"}"
+    }
+   ]
+  },
+  {
+   "observation": "6fffc680ae1f8ad588a3169fc1a82ac3e3254c42d0b054946097bd53207751ec",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_7809a4e567a54f7482e65b6cba360708",
+     "name": "lookup_xbrl",
+     "arguments": "{\"concept\":\"ImpairmentOfGoodwill\"}"
+    }
+   ]
+  },
+  {
+   "observation": "11047e42801c007703ac55dd0a9cd0596e8a66d61cad4e3948294d5671bf9cd8",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_150d617456f3404bb89bf96d73b4c9ff",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"$724 million\"}"
+    }
+   ]
+  },
+  {
+   "observation": "c51b7b54538737f3ad2de368c86c79371d0fad2bbebb262d38919c02f287171d",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_3d91171244f243ed9de08e03868af3a8",
+     "name": "lookup_xbrl",
+     "arguments": "{\"concept\":\"IncomeLossFromDiscontinuedOperationsNetOfTax\"}"
+    }
+   ]
+  },
+  {
+   "observation": "29ae5f107527fc7e83fe18e4aca3c712d7b55b1dadf9f5e58e27ed9b3150d44e",
+   "tool_choice": {
+    "type": "function",
+    "function": {
+     "name": "submit_findings"
+    }
+   },
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_0918c045cc4a4ba7aaf5f2fd1f1fa0b9",
+     "name": "submit_findings",
+     "arguments": "{\"findings\":[{\"signal_id\":\"S1\",\"status\":\"explained\",\"cause\":\"The filing's bridge to pretax continuing income includes $724 million of goodwill impairment and $270 million of held-for-sale impairment (versus zero and $219 million), $1.344 billion of interest and financial charges (up $296 million, primarily from August 2024 debt issuance), and $1.247 billion of other income (up $404 million, with the one-time Resideo gain partly offset by higher divestiture costs). Lower tax expense partly cushioned the decline, while discontinued-operations profit fell from $745 million to $304 million; the proposed add-back is only for the one-time goodwill write-down triggered by the held-for-sale classification, not ongoing financing costs.\",\"recurring\":false,\"evidence\":[{\"paragraph_id\":\"P1528\",\"quote\":\"As described in Note 2 Acquisitions, Divestitures, and Discontinued Operations, the Company performed an additional evaluation as of December 31, 2025 upon the Productivity Solutions and Services and Warehouse and Workflow Solutions businesses classification to assets held for sale which resulted in a goodwill impairment of $724 million.\"},{\"paragraph_id\":\"P1252\",\"quote\":\"| Impairment of assets held for sale | 270 | | | 219 | | | — |\"},{\"paragraph_id\":\"P1254\",\"quote\":\"| Interest and other financial charges | 1,344 | | | 1,048 | | | 749 |\"},{\"paragraph_id\":\"P0481\",\"quote\":\"Interest and other financial charges increased due primarily to issuances of long-term debt in August 2024.\"},{\"paragraph_id\":\"P1253\",\"quote\":\"| Other (income) expense | (1,247) | | | (843) | | | (830) |\"},{\"paragraph_id\":\"P3038\",\"quote\":\"The Company recognized a gain of $802 million in Other (income) expense for the cash proceeds received in excess of the receivables due from Resideo.\"},{\"paragraph_id\":\"P0474\",\"quote\":\"•Partially offset by higher divestiture-related costs of approximately $0.4 billion.\"},{\"paragraph_id\":\"P1258\",\"quote\":\"| Tax expense | 1,008 | | | 1,249 | | | 1,262 |\"},{\"paragraph_id\":\"P1262\",\"quote\":\"| 304 | | | 745 | | | 743 |\"}],\"adjustment\":{\"type\":\"exclude_non_recurring\",\"amount\":724000000,\"direction\":\"add_back\"}},{\"signal_id\":\"S2\",\"status\":\"explained\",\"cause\":\"Honeywell spun off Advanced Materials as Solstice Advanced Materials, Inc. on October 30, 2025. Prior periods are comparable in classification because all periods presented report the business as discontinued, but the 2025 discontinued result does not represent a full year of Honeywell ownership.\",\"recurring\":false,\"evidence\":[{\"paragraph_id\":\"P1723\",\"quote\":\"On October 30, 2025, the Company completed the spin-off of its Advanced Materials business into an independent, publicly traded company named Solstice Advanced Materials, Inc. (Solstice).\"},{\"paragraph_id\":\"P1725\",\"quote\":\"In connection with the spin-off of the Advanced Materials business into Solstice, the results of operations, financial position, and cash flows for Advanced Materials are reported as discontinued operations for all periods presented in the consolidated financial statements.\"},{\"paragraph_id\":\"P1262\",\"quote\":\"| 304 | | | 745 | | | 743 |\"}]}]}"
+    }
+   ]
+  }
+ ]
+}

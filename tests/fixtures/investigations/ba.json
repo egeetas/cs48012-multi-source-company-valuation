@@ -1,0 +1,237 @@
+{
+ "case": "BA FY2025",
+ "model": "gpt-6.2-sol",
+ "recorded": "2026-12-01",
+ "outcome": {
+  "status": "completed",
+  "tool_calls": 14,
+  "usage": {
+   "input_tokens": 68023,
+   "output_tokens": 1179
+  },
+  "grades": [
+   {
+    "kind": "revenue_discontinuity",
+    "signal_id": "S1",
+    "grade": "correct",
+    "reason": "explained, no adjustment",
+    "required": true
+   },
+   {
+    "kind": "earnings_cash_divergence",
+    "signal_id": "S2",
+    "grade": "correct",
+    "reason": "explained, no adjustment",
+    "required": true
+   }
+  ],
+  "findings": [
+   {
+    "signal_id": "S1",
+    "status": "explained",
+    "cause": "The $22.946 billion revenue increase was primarily an operating rebound, led by higher Commercial Airplanes deliveries, with higher Defense volume, fewer unfavorable contract catch-up adjustments, and higher Services revenue. The reporting scope did change with the Spirit acquisition and the Digital Aviation Solutions divestiture, but Spirit’s post-close results were immaterial and Boeing attributes the growth primarily to its existing businesses.",
+    "adjustment": null,
+    "evidence": [
+     "P0414",
+     "P0666",
+     "P0417",
+     "P1352",
+     "P1391"
+    ]
+   },
+   {
+    "signal_id": "S2",
+    "status": "explained",
+    "cause": "Operating cash flow was $1.170 billion below net income primarily because the cash-flow reconciliation removed $9.672 billion of net disposition gains, chiefly the Digital Aviation Solutions sale, whose proceeds were investing cash flow. The $5.283 billion of 777X and 767 reach-forward losses and $1.953 billion of depreciation and amortization were added back, while timing effects included cash absorbed by inventories, advances and progress billings, and unbilled receivables, partly offset by accrued liabilities and accounts payable.",
+    "adjustment": null,
+    "evidence": [
+     "P1065",
+     "P1391",
+     "P0730",
+     "P1066",
+     "P1063",
+     "P1070",
+     "P1071",
+     "P1072",
+     "P1074",
+     "P1075"
+    ]
+   }
+  ]
+ },
+ "steps": [
+  {
+   "observation": "1776ec0d8977b84dbeb910ad449a10cadbe23d7381dda72c428d1d70fe5785eb",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_50ebf28e666d460e9a7b55826edb9c95",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"cash provided by operating activities\",\"section\":\"Item 7\"}"
+    }
+   ]
+  },
+  {
+   "observation": "9ee0a795763b127582d4a12a95a5fd55b99f22a72ad8247d9860053ab1871b2e",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_064fd22b0dbe49c7b26dae65134e6268",
+     "name": "read_paragraphs",
+     "arguments": "{\"start_id\":\"P0721\",\"count\":2}"
+    }
+   ]
+  },
+  {
+   "observation": "64b494c0a91bbaf85c441c1bb33263c5746c93852ae5e72a110103f2ed5aa31a",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_de3c7a913a834509884c7ed6b349891c",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"Net earnings/(loss)\",\"section\":\"Cash Flows\"}"
+    }
+   ]
+  },
+  {
+   "observation": "da1e1dbd1d3f4d7a5bedf37613220fdf7d998c366f93550efcac424b1fd05e11",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_e91979a4179648ed9d9e43434bd48372",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"gain on dispositions\"}"
+    }
+   ]
+  },
+  {
+   "observation": "f0bb5ea2a77865e9a830c0f45c05e6b8a4e62367b837e668b468e405ca777dea",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_cb2e6b5bac8843fe84d50c6d82d9ced9",
+     "name": "read_paragraphs",
+     "arguments": "{\"start_id\":\"P1060\",\"count\":10}"
+    }
+   ]
+  },
+  {
+   "observation": "fe6048988c6c5806799e78a1906f622354000dd7d5cd816feb73b39b5162cb6c",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_d2b54b1dd2be49b786b4fed9bf2da1ef",
+     "name": "read_paragraphs",
+     "arguments": "{\"start_id\":\"P1070\",\"count\":10}"
+    }
+   ]
+  },
+  {
+   "observation": "4d256be66cc14cbef3f4ee0d1393ae82602a65348a9b22574bb321bd951e4a0e",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_63766dc2132d4e63881e1721eee11729",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"increase in revenues\",\"section\":\"Item 7\"}"
+    }
+   ]
+  },
+  {
+   "observation": "38fbb3cb3810fea3a45fbd375b2c93bbc4e46062bd4c683ac1d1619d981e8014",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_86a63abeeb124f689a91ce93f18156d9",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"higher commercial airplane deliveries\",\"section\":\"Item 7\"}"
+    }
+   ]
+  },
+  {
+   "observation": "75660dc9909aa7e527895f7571116d578d43a294495347262a386d5282e445ac",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_c176ef9832444249876bab9c414d56ec",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"revenues increased\",\"section\":\"Item 7\"}"
+    }
+   ]
+  },
+  {
+   "observation": "b1c1808691ca96613cee10a0c9a7da56ecb599657c7c8a99f693cb73d27b8a0f",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_dfa99e1c14504e8c9dc9cdc448a2927a",
+     "name": "read_paragraphs",
+     "arguments": "{\"start_id\":\"P0414\",\"count\":4}"
+    }
+   ]
+  },
+  {
+   "observation": "f091fefef157b602782fa335b9aa0f07dc89a0f09646f3a9a22a295a78e8ed24",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_471dde36dbbb4ce385865fe642524139",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"results of operations since\",\"section\":\"Item 8\"}"
+    }
+   ]
+  },
+  {
+   "observation": "a686cd92bf524ed4d00d67377a571d8374c6f2fa6085a7fdf210033afb790604",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_75e98764db88499783edad4737b5de34",
+     "name": "lookup_xbrl",
+     "arguments": "{\"concept\":\"Revenues\"}"
+    }
+   ]
+  },
+  {
+   "observation": "4bd0b347ad559a0e5cf247b26f74b7c479f73ef14cc810b46873f5c29f4addaa",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_3b560654c54141a3be798eb4aebb74f1",
+     "name": "lookup_xbrl",
+     "arguments": "{\"concept\":\"GainLossOnDispositionOfAssets\"}"
+    }
+   ]
+  },
+  {
+   "observation": "4295db970743f30dc8349fcbeac37ca145df4a4ad7ab7b1942360ddee2aa534d",
+   "tool_choice": {
+    "type": "function",
+    "function": {
+     "name": "submit_findings"
+    }
+   },
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_74dcfe746d12443080fb0c9f4d8a6336",
+     "name": "submit_findings",
+     "arguments": "{\"findings\":[{\"signal_id\":\"S1\",\"status\":\"explained\",\"cause\":\"The $22.946 billion revenue increase was primarily an operating rebound, led by higher Commercial Airplanes deliveries, with higher Defense volume, fewer unfavorable contract catch-up adjustments, and higher Services revenue. The reporting scope did change with the Spirit acquisition and the Digital Aviation Solutions divestiture, but Spirit’s post-close results were immaterial and Boeing attributes the growth primarily to its existing businesses.\",\"evidence\":[{\"paragraph_id\":\"P0414\",\"quote\":\"Revenues increased by $22,946 million in 2025 compared with 2024 primarily driven by higher revenues at BCA, BDS and BGS. BCA revenues increased by $18,633 million primarily due to higher deliveries.\"},{\"paragraph_id\":\"P0666\",\"quote\":\"BDS revenues in 2025 increased by $3,316 million compared with 2024. The increase is primarily due to $1,864 million lower net unfavorable cumulative contract catch-up adjustments and higher volume compared to the prior year.\"},{\"paragraph_id\":\"P0417\",\"quote\":\"BGS revenues increased by $969 million primarily due to higher government and commercial services revenue.\"},{\"paragraph_id\":\"P1352\",\"quote\":\"The results of Spirit’s operations between the acquisition date and December 31, 2025, were not material.\"},{\"paragraph_id\":\"P1391\",\"quote\":\"On October 31, 2025, we closed on the sale of portions of our BGS segment’s Digital Aviation Solutions business (Digital Aviation Solutions Divestiture) to Thoma Bravo for proceeds of $10,550.\"}]},{\"signal_id\":\"S2\",\"status\":\"explained\",\"cause\":\"Operating cash flow was $1.170 billion below net income primarily because the cash-flow reconciliation removed $9.672 billion of net disposition gains, chiefly the Digital Aviation Solutions sale, whose proceeds were investing cash flow. The $5.283 billion of 777X and 767 reach-forward losses and $1.953 billion of depreciation and amortization were added back, while timing effects included cash absorbed by inventories, advances and progress billings, and unbilled receivables, partly offset by accrued liabilities and accounts payable.\",\"evidence\":[{\"paragraph_id\":\"P1065\",\"quote\":\"| Gain on dispositions, net | (9,672) | | | (46) | | | (2) |\"},{\"paragraph_id\":\"P1391\",\"quote\":\"The sale included Jeppesen, ForeFlight, AerData and OzRunways assets and liabilities and resulted in a gain of $9,566 recorded in Gain on dispositions, net in the Consolidated Statements of Operations.\"},{\"paragraph_id\":\"P0730\",\"quote\":\"Proceeds from dispositions in 2025 were primarily driven by the Digital Aviation Solutions Divestiture in October 2025.\"},{\"paragraph_id\":\"P1066\",\"quote\":\"| 777X and 767 reach-forward losses | 5,283 | | | 4,079 | | |\"},{\"paragraph_id\":\"P1063\",\"quote\":\"| Depreciation and amortization | 1,953 | | | 1,836 | | | 1,861 |\"},{\"paragraph_id\":\"P1070\",\"quote\":\"| Unbilled receivables | (677) | | | (60) | | | 321 |\"},{\"paragraph_id\":\"P1071\",\"quote\":\"| Advances and progress billings | (723) | | | 4,069 | | | 3,365 |\"},{\"paragraph_id\":\"P1072\",\"quote\":\"| Inventories | (1,501) | | | (12,353) | | | (1,681) |\"},{\"paragraph_id\":\"P1074\",\"quote\":\"| Accounts payable | 724 | | | (793) | | | 1,672 |\"},{\"paragraph_id\":\"P1075\",\"quote\":\"| Accrued liabilities | 1,341 | | | 1,563 | | | 779 |\"}]}]}"
+    }
+   ]
+  }
+ ]
+}

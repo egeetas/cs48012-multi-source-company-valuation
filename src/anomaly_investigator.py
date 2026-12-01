@@ -189,6 +189,7 @@ def investigate(signals: list[dict], document: FilingDocument | None, raw_edgar_
     ]
     trace = [f"[INVESTIGATOR] {len(signals)} signals, 10-K {document.accession} (model={model_name})"]
     tool_calls = submissions = 0
+    usage = {"input_tokens": 0, "output_tokens": 0}
     accepted: list[dict] = []
     rejected: list[dict] = []
 
@@ -200,6 +201,8 @@ def investigate(signals: list[dict], document: FilingDocument | None, raw_edgar_
             tool_choice={"type": "function", "function": {"name": "submit_findings"}} if last_call else "required",
         )
         calls = message.tool_calls
+        for key in usage:
+            usage[key] += (getattr(message, "usage", None) or {}).get(key, 0)
         assistant = {"role": "assistant", "content": message.content, "tool_calls": [
             {"id": c.id, "type": "function", "function": {"name": c.function.name, "arguments": c.function.arguments}}
             for c in calls
@@ -260,5 +263,5 @@ def investigate(signals: list[dict], document: FilingDocument | None, raw_edgar_
         "signals": signals, "document": document.metadata,
         "findings": accepted, "rejected": rejected,
         "unresolved": [s["id"] for s in signals if s["id"] not in answered],
-        "tool_calls": tool_calls, "trace": trace,
+        "tool_calls": tool_calls, "usage": usage, "trace": trace,
     }

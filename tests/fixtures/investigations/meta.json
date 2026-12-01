@@ -1,0 +1,226 @@
+{
+ "case": "META FY2025",
+ "model": "gpt-6.2-sol",
+ "recorded": "2026-12-01",
+ "outcome": {
+  "status": "completed",
+  "tool_calls": 12,
+  "usage": {
+   "input_tokens": 64313,
+   "output_tokens": 1350
+  },
+  "grades": [
+   {
+    "kind": "below_operating_line_gap",
+    "signal_id": "S1",
+    "grade": "correct",
+    "reason": "explained, exclude_non_recurring 15,930,000,000",
+    "required": true
+   },
+   {
+    "kind": "missing_share_count",
+    "signal_id": "S2",
+    "grade": "correct",
+    "reason": "explained, set_share_count 2,530,000,000",
+    "required": true
+   },
+   {
+    "kind": "revenue_discontinuity",
+    "signal_id": "S3",
+    "grade": "correct",
+    "reason": "explained, no adjustment",
+    "required": true
+   }
+  ],
+  "findings": [
+   {
+    "signal_id": "S1",
+    "status": "explained",
+    "cause": "The tax provision rose from $8.303 billion to $25.474 billion, primarily because of the $15.93 billion third-quarter OBBBA enactment charge; the charge is non-recurring even though CAMT can affect future tax rates. Net interest and other income rose from $1.283 billion to $2.656 billion, mainly from unrealized equity investment gains and also from foreign exchange gains, partially offsetting the higher tax expense; the filing does not indicate those gains will repeat at the same level.",
+    "adjustment": {
+     "type": "exclude_non_recurring",
+     "amount": 15930000000.0,
+     "direction": "add_back"
+    },
+    "evidence": [
+     "P0945",
+     "P0947",
+     "P0948",
+     "P0937",
+     "P0940"
+    ]
+   },
+   {
+    "signal_id": "S2",
+    "status": "explained",
+    "cause": "At December 31, 2025, 2,187 million Class A and 343 million Class B common shares were issued and outstanding, totaling 2,530,000,000 shares.",
+    "adjustment": {
+     "type": "set_share_count",
+     "amount": 2530000000.0
+    },
+    "evidence": [
+     "P1142"
+    ]
+   },
+   {
+    "signal_id": "S3",
+    "status": "explained",
+    "cause": "Growth was predominantly organic: advertising revenue rose $35.54 billion as ad impressions increased 12% and average price per ad rose 9%. Acquired businesses were consolidated from their acquisition dates, but the filing says their pro forma historical results were not significant individually or in aggregate, so the change in scope does not explain the revenue jump.",
+    "adjustment": null,
+    "evidence": [
+     "P0866",
+     "P0870",
+     "P0870",
+     "P0870",
+     "P1635"
+    ]
+   }
+  ]
+ },
+ "steps": [
+  {
+   "observation": "7c9f0e5bb9c803c4c104f9e70aaff89dc438e48e0b31e08f19f08a824b5da8d4",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_5f142637165c4dcba10bce3f013ab1dc",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"one-time\",\"section\":\"Item 7\"}"
+    }
+   ]
+  },
+  {
+   "observation": "fba044b233359d34a6ad7739751f3c725e22107b393c44d3a52c5bed29d5abfd",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_4029e3f27a594f68b5a9de6372c4f845",
+     "name": "read_paragraphs",
+     "arguments": "{\"start_id\":\"P0943\",\"count\":9}"
+    }
+   ]
+  },
+  {
+   "observation": "cb7809dfbdf36913ea7cc03337da7b1fc380860a88256397934dd80d6a454da7",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_a86d3ab2cd5147c786bc2594fd11de70",
+     "name": "read_paragraphs",
+     "arguments": "{\"start_id\":\"P0933\",\"count\":9}"
+    }
+   ]
+  },
+  {
+   "observation": "6b3b494b01c143f62a610d46fcf162b0a8df19897842a531acd1bee65c4a8fe7",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_d6e5bae004b84dcdbc6c888215ea0c8f",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"shares issued and outstanding\",\"section\":\"Item 8\"}"
+    }
+   ]
+  },
+  {
+   "observation": "076977efc7053878feffae1b486cdde7a2562cf236a2415a36cdebee5c23d6f6",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_11eb3db4e4744a76a782ee5767153095",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"revenue in 2025 increased\",\"section\":\"Item 7\"}"
+    }
+   ]
+  },
+  {
+   "observation": "fc735576ba856d1346fee01f7d73ec6835b306d2cc9a58c09cdb123e1cce7461",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_f521a71eeb3c487d9f7500b4b8577c9b",
+     "name": "read_paragraphs",
+     "arguments": "{\"start_id\":\"P0864\",\"count\":10}"
+    }
+   ]
+  },
+  {
+   "observation": "b10c658827e0f6289557622899543d197a9382049b59a1af9450c86311ef0538",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_7117d64070254123872efefa011b445d",
+     "name": "lookup_xbrl",
+     "arguments": "{\"concept\":\"IncomeTaxExpenseBenefit\"}"
+    }
+   ]
+  },
+  {
+   "observation": "bff3baab05859e197a5ae32843c55a8a9b1c9779dabdc0ad0ebe4d0fa5b0562a",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_f7ce68806d564f23927396ce342a1655",
+     "name": "lookup_xbrl",
+     "arguments": "{\"concept\":\"RevenueFromContractWithCustomerExcludingAssessedTax\"}"
+    }
+   ]
+  },
+  {
+   "observation": "a93d308df7cc295c2330d1f850dafce0c173c9dca79631fd97c7f9f16de7e5e3",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_feca4d7b8ec44a1f8bd3694deb53242f",
+     "name": "lookup_xbrl",
+     "arguments": "{\"concept\":\"CommonStockSharesOutstanding\"}"
+    }
+   ]
+  },
+  {
+   "observation": "09d40cc45adcf6b336b36ff6304018186a4506f6a074695260098dd32c01740e",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_b3d15aabd2c24a30b8fb82d5f699eaf4",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"acquisitions were not material\",\"section\":\"Item 8\"}"
+    }
+   ]
+  },
+  {
+   "observation": "a4bf69701aa91fa8d6ba4ceda4dbf3daf8d4fe1a738fa29cd5e0bd10364e9dc8",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_794bcd3daa494650b238c413b5738c18",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"acquisitions\",\"section\":\"Note 8\"}"
+    }
+   ]
+  },
+  {
+   "observation": "d4004342e08b1d91b88eace7f7ab08f6260c65471a84e1d109746c8b99854c7c",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_c5ae8d835eab4a6082a5127b6792c3fb",
+     "name": "submit_findings",
+     "arguments": "{\"findings\":[{\"signal_id\":\"S1\",\"status\":\"explained\",\"cause\":\"The tax provision rose from $8.303 billion to $25.474 billion, primarily because of the $15.93 billion third-quarter OBBBA enactment charge; the charge is non-recurring even though CAMT can affect future tax rates. Net interest and other income rose from $1.283 billion to $2.656 billion, mainly from unrealized equity investment gains and also from foreign exchange gains, partially offsetting the higher tax expense; the filing does not indicate those gains will repeat at the same level.\",\"recurring\":false,\"evidence\":[{\"paragraph_id\":\"P0945\",\"quote\":\"| Provision for income taxes | $ | 25,474 | | | $ | 8,303 | | | $ | 8,330 | | | 207 | % | | — | %\"},{\"paragraph_id\":\"P0947\",\"quote\":\"As a result, we recorded a $15.93 billion charge in the third quarter of 2025, of which $14.03 billion was a valuation allowance against our U.S. federal deferred tax assets as of the enactment date of OBBBA, and the remaining was mostly related to the reduction of the benefit of the foreign-derived intangible income deduction. In determining the valuation allowance, our accounting policy incorporates the expected impact of future years’ CAMT in assessing the realizability of our deferred tax assets.\"},{\"paragraph_id\":\"P0948\",\"quote\":\"Our provision for income taxes in 2025 increased $17.17 billion or 207% compared to 2024, primarily due to an increase in the effective tax rate. Our effective tax rate in 2025 increased compared to 2024, mostly due to the effects of OBBBA.\"},{\"paragraph_id\":\"P0937\",\"quote\":\"| Total interest and other income, net | $ | 2,656 | | | $ | 1,283 | | | $ | 677 | | | 107 | % | | 90 | %\"},{\"paragraph_id\":\"P0940\",\"quote\":\"Interest and other income, net in 2025 increased $1.37 billion, or 107% compared to 2024, due to an increase in other income (expense), net, related to the unrealized gains on our marketable and non-marketable equity investments. Foreign currency exchange gains, net from foreign currency transactions and remeasurement also contributed to the increase.\"}],\"adjustment\":{\"type\":\"exclude_non_recurring\",\"amount\":15930000000,\"direction\":\"add_back\"}},{\"signal_id\":\"S2\",\"status\":\"explained\",\"cause\":\"At December 31, 2025, 2,187 million Class A and 343 million Class B common shares were issued and outstanding, totaling 2,530,000,000 shares.\",\"evidence\":[{\"paragraph_id\":\"P1142\",\"quote\":\"Common stock, $0.000006 par value; 5,000 million Class A shares authorized, 2,187 million and 2,190 million shares issued and outstanding, as of December 31, 2025 and 2024, respectively; 4,141 million Class B shares authorized, 343 million and 344 million shares issued and outstanding, as of December 31, 2025 and 2024, respectively\"}],\"adjustment\":{\"type\":\"set_share_count\",\"amount\":2530000000}},{\"signal_id\":\"S3\",\"status\":\"explained\",\"cause\":\"Growth was predominantly organic: advertising revenue rose $35.54 billion as ad impressions increased 12% and average price per ad rose 9%. Acquired businesses were consolidated from their acquisition dates, but the filing says their pro forma historical results were not significant individually or in aggregate, so the change in scope does not explain the revenue jump.\",\"evidence\":[{\"paragraph_id\":\"P0866\",\"quote\":\"| Total revenue | $ | 200,966 | | | $ | 164,501 | | | $ | 134,902 | | | 22 | % | | 22 | %\"},{\"paragraph_id\":\"P0870\",\"quote\":\"Advertising revenue in 2025 increased $35.54 billion, or 22%, compared to 2024 due to increases in ad impressions delivered and average price per ad.\"},{\"paragraph_id\":\"P0870\",\"quote\":\"In 2025, ad impressions delivered increased by 12%, as compared with an increase of 11% in 2024, year-over-year.\"},{\"paragraph_id\":\"P0870\",\"quote\":\"In 2025, the average price per ad increased by 9%, as compared with an increase of 10% in 2024, year-over-year.\"},{\"paragraph_id\":\"P1635\",\"quote\":\"Pro forma historical results of operations related to these business acquisitions have not been presented because they are not significant to our consolidated financial statements, either individually or in aggregate. We have included the financial results of these acquired businesses in our consolidated financial statements from their respective dates of acquisition.\"}]}]}"
+    }
+   ]
+  }
+ ]
+}

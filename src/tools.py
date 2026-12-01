@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import json
 import math
+from datetime import date
 from typing import Any
 
 from .edgar_client import EdgarClient
@@ -90,25 +91,51 @@ UNIT_MAP = {
 }
 
 
+def _annual_entries(us_gaap: dict, concept: str, unit_key: str) -> list[dict]:
+    """10-K facts for full fiscal years. Duration facts must span 52-53 weeks
+    (10-K filings also tag quarterly figures); balance sheet facts have no start."""
+    entries = []
+    for e in us_gaap.get(concept, {}).get("units", {}).get(unit_key, []):
+        if e.get("form") != "10-K" or not e.get("end"):
+            continue
+        if e.get("start"):
+            days = (date.fromisoformat(e["end"]) - date.fromisoformat(e["start"])).days + 1
+            if not 350 <= days <= 380:
+                continue
+        entries.append(e)
+    return entries
+
+
+def _latest_concept(us_gaap: dict, concepts: list[str], unit_key: str) -> tuple[str, str, list[dict]] | None:
+    """The candidate concept whose annual facts reach the latest period.
+    Companies switch tags over time (Boeing reports revenue under a different tag
+    after 2019), so the first tag present can hold only stale years. Earlier
+    concepts in the list win ties."""
+    best = None
+    for concept in concepts:
+        entries = _annual_entries(us_gaap, concept, unit_key)
+        if entries:
+            end = max(e["end"] for e in entries)
+            if best is None or end > best[1]:
+                best = (concept, end, entries)
+    return best
+
+
 def _extract_latest_annual(us_gaap: dict, concepts: list[str], unit_key: str) -> dict | None:
     """Extract the most recent 10-K value for a list of XBRL concepts."""
-    for concept in concepts:
-        if concept not in us_gaap:
-            continue
-        units = us_gaap[concept].get("units", {}).get(unit_key, [])
-        annual = [e for e in units if e.get("form") == "10-K"]
-        if annual:
-            annual.sort(key=lambda x: x.get("end", ""), reverse=True)
-            r = annual[0]
-            return {
-                "value": r["val"],
-                "unit": unit_key,
-                "period_end": r.get("end", ""),
-                "filed": r.get("filed", ""),
-                "form": "10-K",
-                "xbrl_concept": concept,
-            }
-    return None
+    best = _latest_concept(us_gaap, concepts, unit_key)
+    if best is None:
+        return None
+    concept, end, entries = best
+    r = max((e for e in entries if e["end"] == end), key=lambda e: e.get("filed", ""))
+    return {
+        "value": r["val"],
+        "unit": unit_key,
+        "period_end": r.get("end", ""),
+        "filed": r.get("filed", ""),
+        "form": "10-K",
+        "xbrl_concept": concept,
+    }
 
 
 def normalize_xbrl(raw_data: dict[str, Any]) -> dict[str, Any]:
@@ -290,23 +317,15 @@ def get_metric_history(raw_data: dict, metric: str = "revenue", years: int = 5) 
 
     unit = UNIT_MAP.get(metric, "USD")
 
-    for concept in concepts:
-        if concept not in us_gaap:
-            continue
-        entries = us_gaap[concept].get("units", {}).get(unit, [])
-        annual = [e for e in entries if e.get("form") == "10-K"]
-
-        seen = set()
-        unique = []
-        for e in sorted(annual, key=lambda x: x.get("end", ""), reverse=True):
-            period = e.get("end", "")
-            if period not in seen:
-                seen.add(period)
-                unique.append({"period_end": period, "value": e["val"]})
-
-        return unique[:years]
-
-    return []
+    best = _latest_concept(us_gaap, concepts, unit)
+    if best is None:
+        return []
+    # One value per fiscal year, from the latest filing (restated comparatives).
+    latest: dict[str, dict] = {}
+    for e in best[2]:
+        if e["end"] not in latest or e.get("filed", "") > latest[e["end"]].get("filed", ""):
+            latest[e["end"]] = e
+    return [{"period_end": end, "value": latest[end]["val"]} for end in sorted(latest, reverse=True)[:years]]
 
 
 # ═══════════════════════════════════════════════════════════════

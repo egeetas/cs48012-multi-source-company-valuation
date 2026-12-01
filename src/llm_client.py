@@ -82,7 +82,7 @@ def to_responses_input(messages: list[dict]) -> list[dict]:
 
 def chat_step(client, model: str, messages: list[dict], tools: list[dict], *, tool_choice,
               parallel_tool_calls: bool = False, json_output: bool = False):
-    """One model turn. Returns an object with .content, .tool_calls and .response_items."""
+    """One model turn. Returns an object with .content, .tool_calls, .response_items and .usage."""
     if uses_chat_completions(model):
         kwargs = {"response_format": {"type": "json_object"}} if json_output else {}
         response = client.chat.completions.create(
@@ -90,8 +90,10 @@ def chat_step(client, model: str, messages: list[dict], tools: list[dict], *, to
             tools=tools, tool_choice=tool_choice, parallel_tool_calls=parallel_tool_calls, temperature=0, **kwargs,
         )
         message = response.choices[0].message
+        usage = getattr(response, "usage", None)
         return SimpleNamespace(content=message.content or "", tool_calls=list(message.tool_calls or []),
-                               response_items=[])
+                               response_items=[], usage={"input_tokens": getattr(usage, "prompt_tokens", 0) or 0,
+                                                         "output_tokens": getattr(usage, "completion_tokens", 0) or 0})
 
     kwargs = {"text": {"format": {"type": "json_object"}}} if json_output else {}
     response = client.responses.create(
@@ -101,5 +103,8 @@ def chat_step(client, model: str, messages: list[dict], tools: list[dict], *, to
     )
     calls = [_tool_call(item.call_id, item.name, item.arguments)
              for item in response.output if item.type == "function_call"]
+    usage = getattr(response, "usage", None)
     return SimpleNamespace(content=response.output_text or "", tool_calls=calls,
-                           response_items=[item.model_dump(exclude_none=True) for item in response.output])
+                           response_items=[item.model_dump(exclude_none=True) for item in response.output],
+                           usage={"input_tokens": getattr(usage, "input_tokens", 0) or 0,
+                                  "output_tokens": getattr(usage, "output_tokens", 0) or 0})

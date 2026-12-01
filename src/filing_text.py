@@ -30,7 +30,8 @@ FILING_CACHE_DIR = CACHE_DIR / "filings"
 
 _BLOCK_TAGS = {"p", "div", "tr", "br", "li", "h1", "h2", "h3", "h4", "h5", "h6", "table", "section"}
 _HIDDEN_TAGS = {"script", "style", "ix:header"}
-_SECTION_HEADING = re.compile(r"^(Item\s+\d{1,2}[A-C]?\.|Note\s+\d{1,2}\.)\s*(\S.*)$")
+_SECTION_HEADING = re.compile(r"^(item\s+\d{1,2}[a-c]?\.|note\s+\d{1,2}\.)\s*(.*)$", re.IGNORECASE)
+_MAX_TITLE_CHARS = 150
 _WORD = re.compile(r"[a-z0-9]+")
 _STOPWORDS = {
     "the", "a", "an", "and", "or", "of", "in", "on", "for", "to", "by", "with", "as", "at", "from",
@@ -72,16 +73,39 @@ def html_to_lines(html: str) -> list[str]:
     return [line for line in lines if line and set(line) - {"|", " "}]
 
 
+def _heading_label(raw: str) -> str:
+    word, number = raw.split(None, 1)
+    return f"{word.capitalize()} {number.upper()}"
+
+
 def split_sections(lines: list[str]) -> list[dict]:
-    """Group lines into Item and Note sections. Table-of-contents entries without titles are skipped."""
+    """Group lines into Item and Note sections.
+
+    Handles headings in upper or title case, titles on the next line ("Item 7." then
+    "Management's Discussion ..."), and page headers that repeat the current heading
+    ("ITEM 1. Business (Continued)"). A bare label with no title line after it, as in a
+    table of contents, stays a paragraph."""
     sections = [{"name": "Cover Page", "paragraphs": []}]
-    for line in lines:
+    current_label = None
+    index = 0
+    while index < len(lines):
+        line = lines[index]
         match = _SECTION_HEADING.match(line)
         if match:
-            label = re.sub(r"\s+", " ", match.group(1))
-            sections.append({"name": f"{label} {match.group(2).strip()}", "paragraphs": []})
-        else:
-            sections[-1]["paragraphs"].append(line)
+            label, title = _heading_label(re.sub(r"\s+", " ", match.group(1))), match.group(2).strip()
+            if not title:
+                following = lines[index + 1] if index + 1 < len(lines) else ""
+                if following and len(following) <= _MAX_TITLE_CHARS and not _SECTION_HEADING.match(following):
+                    title = following
+                    index += 1
+            if title:
+                if label != current_label:  # a repeated label is a page header, not a new section
+                    current_label = label
+                    sections.append({"name": f"{label} {title}", "paragraphs": []})
+                index += 1
+                continue
+        sections[-1]["paragraphs"].append(line)
+        index += 1
     return [section for section in sections if section["paragraphs"]]
 
 
@@ -112,14 +136,14 @@ class FilingDocument:
     def __post_init__(self):
         counter = 0
         document_frequency: Counter = Counter()
-        for section in self.sections:
+        for section_index, section in enumerate(self.sections):
             section["ids"] = []
             for text in section["paragraphs"]:
                 counter += 1
                 pid = f"P{counter:04d}"
                 terms = _terms(text)
-                self._paragraphs[pid] = {"id": pid, "section": section["name"], "text": text,
-                                         "terms": Counter(terms)}
+                self._paragraphs[pid] = {"id": pid, "section": section["name"], "section_index": section_index,
+                                         "text": text, "terms": Counter(terms)}
                 section["ids"].append(pid)
                 document_frequency.update(set(terms))
         total = max(counter, 1)
@@ -161,7 +185,7 @@ class FilingDocument:
         entry = self._paragraphs.get(start_id)
         if entry is None:
             return []
-        ids = next(s["ids"] for s in self.sections if s["name"] == entry["section"])
+        ids = self.sections[entry["section_index"]]["ids"]
         index = ids.index(start_id)
         return [self.paragraph(pid) for pid in ids[index:index + max(1, min(count, 10))]]
 

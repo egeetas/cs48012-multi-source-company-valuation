@@ -1,0 +1,218 @@
+{
+ "case": "KO FY2025",
+ "model": "gpt-6.2-sol",
+ "recorded": "2026-12-01",
+ "outcome": {
+  "status": "completed",
+  "tool_calls": 14,
+  "usage": {
+   "input_tokens": 73083,
+   "output_tokens": 953
+  },
+  "grades": [
+   {
+    "kind": "earnings_cash_divergence",
+    "signal_id": "S1",
+    "grade": "correct",
+    "reason": "explained, no adjustment",
+    "required": true
+   }
+  ],
+  "findings": [
+   {
+    "signal_id": "S1",
+    "status": "explained",
+    "cause": "The cash-flow statement reconciles $13.137 billion of consolidated net income to $7.408 billion of operating cash flow: the $7.208 billion use of cash from operating assets and liabilities was driven by a $6.612 billion decrease in accounts payable and accrued expenses, primarily the $6.173 billion March 2025 settlement of the fairlife acquisition contingent consideration. The other reconciliation items netted to a $1.479 billion offset, including depreciation and amortization and other operating charges, partly offset by equity income net of dividends and significant net gains.",
+    "adjustment": null,
+    "evidence": [
+     "P1069",
+     "P1079",
+     "P2620",
+     "P2621",
+     "P2626",
+     "P2507",
+     "P1071",
+     "P1077",
+     "P1074",
+     "P1076",
+     "P1080"
+    ]
+   }
+  ]
+ },
+ "steps": [
+  {
+   "observation": "336016ace742addea84bf331daf3981a6f4764af04a3f6eb66ffed9fa6d625e4",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_21d35d0072f14e9f88ba2b695c7ef8f1",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"7,408\",\"section\":\"Item 7\"}"
+    }
+   ]
+  },
+  {
+   "observation": "262433b31fcfc454130f097bf2cee2777a917ce3801e13dcb218566c3411f31b",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_0381f0b8851743ccae9760bf34efed6a",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"Net cash provided by operating activities\",\"section\":\"cash flows\"}"
+    }
+   ]
+  },
+  {
+   "observation": "da1e1dbd1d3f4d7a5bedf37613220fdf7d998c366f93550efcac424b1fd05e11",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_abf59dabfc1e45ffac0abfbb59c73400",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"7,408\",\"section\":\"Item 8\"}"
+    }
+   ]
+  },
+  {
+   "observation": "4a8c8674fab4cb4ad6da98ba0539929bc9968ba961577084172cfb4d1aab6c51",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_4c6c1cfa57c14cc6843194f5324a56a8",
+     "name": "read_paragraphs",
+     "arguments": "{\"start_id\":\"P1067\",\"count\":10}"
+    }
+   ]
+  },
+  {
+   "observation": "497062c2e33234308348dfcdcd6583a9030533abc83b8b6d04cb686135fd5b9b",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_b9ba5cd55171437cbd66995d0428066f",
+     "name": "read_paragraphs",
+     "arguments": "{\"start_id\":\"P1077\",\"count\":10}"
+    }
+   ]
+  },
+  {
+   "observation": "7d8efa17e67539406e5c911b9ba17f6594f428454381b2b6da550a128b458f13",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_ae2975217a9f4d04a17f8d2682ced6a1",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"Net change in operating assets and liabilities\"}"
+    }
+   ]
+  },
+  {
+   "observation": "0c8cc39035337aa5f96b7bd22e6a469322805c9e0601bfd29dcca9df5ac0fd58",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_12c5c878e21b4595975bbf55a9555342",
+     "name": "read_paragraphs",
+     "arguments": "{\"start_id\":\"P2614\",\"count\":10}"
+    }
+   ]
+  },
+  {
+   "observation": "05f468c559684dc0c6c4c72bd18cd8065a2503d69989a59229ae58373da8b148",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_b01accf169dc4baa805a07e18ccbe4e2",
+     "name": "read_paragraphs",
+     "arguments": "{\"start_id\":\"P2624\",\"count\":6}"
+    }
+   ]
+  },
+  {
+   "observation": "3285db4dd9b6845615a15e905d4d7ad93627b0606f5cbb495894a814c66ed4fc",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_a628c8c64f9644a19c51843e116311a1",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"contingent consideration payment\",\"section\":\"Item 7\"}"
+    }
+   ]
+  },
+  {
+   "observation": "c2352dd3449fb46ae83e574805a719e6a9862bd4d5ebaf10de49d2871efaabba",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_04a3f92793ff4a19b4f0dcdecf043357",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"6,173\",\"section\":\"Item 8\"}"
+    }
+   ]
+  },
+  {
+   "observation": "d1ce93c0b6d504b5fea9ad5f1996a4a549230612f1b58462f9333d259cba418d",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_4977713a84474c35a7e0d48f02aaac65",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"6,126\"}"
+    }
+   ]
+  },
+  {
+   "observation": "ff77e15c74069f5e394d62632013f94677974c93778df50e027aa67840a88d98",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_889752d1bf3244309648b36d471ac9c2",
+     "name": "lookup_xbrl",
+     "arguments": "{\"concept\":\"NetCashProvidedByUsedInOperatingActivities\"}"
+    }
+   ]
+  },
+  {
+   "observation": "cdc329fcdc1c1587de1330c94ecc948dd985bd319420eded1304033f625e12cc",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_4766e0e236f6457ba04fe1dde193084c",
+     "name": "lookup_xbrl",
+     "arguments": "{\"concept\":\"ProfitLoss\"}"
+    }
+   ]
+  },
+  {
+   "observation": "589168b8dfa6ff293ee15bed87b53b7d2aea5c162e9a2fcb5b800d4e1fcb0ab2",
+   "tool_choice": {
+    "type": "function",
+    "function": {
+     "name": "submit_findings"
+    }
+   },
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_5171072b0cd74f739164d6e5dfea710a",
+     "name": "submit_findings",
+     "arguments": "{\"findings\":[{\"signal_id\":\"S1\",\"status\":\"explained\",\"cause\":\"The cash-flow statement reconciles $13.137 billion of consolidated net income to $7.408 billion of operating cash flow: the $7.208 billion use of cash from operating assets and liabilities was driven by a $6.612 billion decrease in accounts payable and accrued expenses, primarily the $6.173 billion March 2025 settlement of the fairlife acquisition contingent consideration. The other reconciliation items netted to a $1.479 billion offset, including depreciation and amortization and other operating charges, partly offset by equity income net of dividends and significant net gains.\",\"evidence\":[{\"paragraph_id\":\"P1069\",\"quote\":\"| Consolidated net income | $ | 13,137 | | $ | 10,649 | | $ | 10,703 |\"},{\"paragraph_id\":\"P1079\",\"quote\":\"| Net change in operating assets and liabilities | (7,208) | | (6,234) | | (846) |\"},{\"paragraph_id\":\"P2620\",\"quote\":\"Increase (decrease) in accounts payable and accrued expenses2\"},{\"paragraph_id\":\"P2621\",\"quote\":\"| (6,612) | | 1,134 | | 841 |\"},{\"paragraph_id\":\"P2626\",\"quote\":\"2The decrease in accounts payable and accrued expenses in 2025 was primarily due to the payment of the contingent consideration liability in conjunction with our acquisition of fairlife in 2020. Refer to Note 18.\"},{\"paragraph_id\":\"P2507\",\"quote\":\"These charges consisted of $960 million related to the impairment of our BodyArmor trademark which impacted our North America operating segment, $97 million related to the Company’s productivity and reinvestment program, and $47 million related to the remeasurement of our contingent consideration liability to fair value in conjunction with our acquisition of fairlife in 2020, which brought the total liability to $6,173 million and was paid in March 2025.\"},{\"paragraph_id\":\"P1071\",\"quote\":\"| Depreciation and amortization | 1,050 | | 1,075 | | 1,128 |\"},{\"paragraph_id\":\"P1077\",\"quote\":\"| Other operating charges | 1,052 | | 4,000 | | 1,741 |\"},{\"paragraph_id\":\"P1074\",\"quote\":\"| Equity (income) loss — net of dividends | (1,038) | | (802) | | (1,019) |\"},{\"paragraph_id\":\"P1076\",\"quote\":\"| Significant (gains) losses — net | (713) | | (1,737) | | (492) |\"},{\"paragraph_id\":\"P1080\",\"quote\":\"| Net Cash Provided by Operating Activities | 7,408 | | 6,805 | | 11,599 |\"}],\"adjustment\":null}]}"
+    }
+   ]
+  }
+ ]
+}
