@@ -1,0 +1,41 @@
+{
+  "INTC": {
+    "company_name": "Intel Corporation",
+    "period_end": "2024-12-28",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/50863/000005086325000009/intc-20241228.htm",
+    "amounts_usd_millions": {
+      "revenue": 53101,
+      "operating_income": -11678,
+      "net_income": -18756,
+      "stockholders_equity": 99270,
+      "total_equity": 105032,
+      "total_assets": 196485,
+      "total_liabilities": 91453,
+      "total_debt": 50011,
+      "cash_and_equivalents": 8249,
+      "operating_cash_flow": 8288,
+      "capital_expenditures": 23944
+    },
+    "eps_basic": -4.38,
+    "shares_outstanding": 4330000000
+  },
+  "BA": {
+    "company_name": "The Boeing Company",
+    "period_end": "2024-12-31",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/12927/000001292725000015/ba-20241231.htm",
+    "amounts_usd_millions": {
+      "revenue": 66517,
+      "operating_income": -10707,
+      "net_income": -11817,
+      "stockholders_equity": -3908,
+      "total_equity": -3914,
+      "total_assets": 156363,
+      "total_liabilities": 160277,
+      "total_debt": 53864,
+      "cash_and_equivalents": 13801,
+      "operating_cash_flow": -12080,
+      "capital_expenditures": 2230
+    },
+    "eps_basic": -18.36
+  }
+}

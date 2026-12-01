@@ -1028,10 +1028,10 @@ def _run_react_tool_calling(llm, scratchpad, filing_evidence, fins, historical, 
                 return json.dumps({"error": "Use an evidence ID returned by your filing search."})
             assessment = tax_charge_inputs(source, fins)
             if "error" in assessment:
-                trace.append(f"[EVIDENCE] {evidence_id} is ineligible. {assessment['error']}")
+                trace.append(f"[RESULT] {evidence_id} is ineligible. {assessment['error']}")
                 return json.dumps(assessment)
             eligible_evidence_ids.add(evidence_id)
-            trace.append(f"[EVIDENCE] {evidence_id} supports a same-period EPS sensitivity.")
+            trace.append(f"[RESULT] {evidence_id} supports a same-period EPS sensitivity.")
             return json.dumps({"evidence_id": evidence_id, **assessment})
 
         available_tools.extend([search_10k_evidence, assess_tax_charge])
@@ -1160,7 +1160,7 @@ def _run_react_tool_calling(llm, scratchpad, filing_evidence, fins, historical, 
                         result = tool_map[tool_name].func(**tool_args)
                     except Exception as tool_err:
                         result = f"Tool error: {type(tool_err).__name__}: {tool_err}"
-                        trace.append(f"[WARN] {tool_name} failed: {result}")
+                        trace.append(f"[RESULT] {result}")
                     else:
                         successful_tool_calls += 1
 

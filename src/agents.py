@@ -410,9 +410,10 @@ Only change what the violations require. Keep everything else the same."""
 def node_baseline_fallback(state: ValuationState) -> dict:
     """Fallback to code-only baseline after G2 max retries."""
     baseline = baseline_valuation(state["financials"], state["historical"])
+    assumptions = baseline["assumptions"]
     return {
         "assumptions": {
-            **baseline["assumptions"],
+            **assumptions,
             "reasoning": "BASELINE FALLBACK: G2 verification failed after max retries. Using code-only assumptions.",
             "source": "Deterministic baseline",
             "is_baseline_fallback": True,
@@ -420,6 +421,7 @@ def node_baseline_fallback(state: ValuationState) -> dict:
         "baseline": baseline,
         "valuation": {"dcf": baseline} if "error" not in baseline else {},
         "valuation_method_errors": {"dcf": baseline["error"]} if "error" in baseline else {},
+        "normalized_valuation": _normalized_valuation(state, ["dcf"], assumptions),
         "trace": ["[BASELINE] G2 check limit reached with unresolved findings. Using System A."],
     }
 
@@ -799,28 +801,39 @@ def run_fixed_tool_comparison(reference: ValuationState) -> ValuationState:
     return build_valuation_graph(fixed_tool_comparison=True).compile().invoke(_comparison_input(reference))
 
 
-def run_filing_recovery_comparison(reference: ValuationState) -> dict:
-    """Compare the one-pass control and ReAct on the same restricted filing index."""
+def _restricted_filing_search_input(reference: ValuationState) -> ValuationState:
     state = _comparison_input(reference)
     if not state["filing_evidence"]:
-        raise ValueError("This comparison requires an indexed filing excerpt.")
+        raise ValueError("This search trial requires an indexed filing excerpt.")
 
-    # Remove only broad aliases from the search metadata for both runs.
-    # The original passage, amount and annual financial inputs stay available.
+    # Restrict the search aliases while keeping the filing passages and figures available.
     state["filing_evidence"] = [
         {**source, "keywords": tuple(word for word in source["keywords"] if word not in {"tax", "taxes"})}
         for source in state["filing_evidence"]
     ]
-    reported_pe = compute_multiples(state["financials"], "pe_ratio")
-    outcomes = {}
-    for label, fixed_tools in (("fixed", True), ("react", False)):
-        run = node_filing_analyst(state, fixed_tools=fixed_tools)
-        if not fixed_tools and not any(line.startswith("[DONE] ReAct") for line in run["trace"]):
-            raise RuntimeError("The live ReAct run did not complete the comparison.")
-        plan = run["plan"]
-        sensitivity = tax_charge_sensitivity(
-            plan, state["financials"], state["filing_evidence"],
-            reported_pe if "pe_ratio" in plan["methods"] and "error" not in reported_pe else {},
-        )
-        outcomes[label] = {"trace": run["trace"], "evidence_sensitivity": sensitivity}
-    return outcomes
+    return state
+
+
+def _run_restricted_filing_search(state: ValuationState, *, fixed_tools: bool) -> dict:
+    run = node_filing_analyst(state, fixed_tools=fixed_tools)
+    if not fixed_tools and not any(line.startswith("[DONE] ReAct") for line in run["trace"]):
+        raise RuntimeError("The filing analyst did not complete the ReAct search trial.")
+    plan = run["plan"]
+    reported_pe = compute_multiples(state["financials"], "pe_ratio") if "pe_ratio" in plan["methods"] else {}
+    sensitivity = tax_charge_sensitivity(
+        plan, state["financials"], state["filing_evidence"],
+        reported_pe if "error" not in reported_pe else {},
+    )
+    return {"trace": run["trace"], "evidence_sensitivity": sensitivity}
+
+
+def run_filing_search_trial(reference: ValuationState) -> dict:
+    """Run the analyst against a restricted filing index to observe its search decisions."""
+    return _run_restricted_filing_search(_restricted_filing_search_input(reference), fixed_tools=False)
+
+
+def run_filing_recovery_comparison(reference: ValuationState) -> dict:
+    """Compare the one-pass control and ReAct on the same restricted filing index."""
+    state = _restricted_filing_search_input(reference)
+    return {"fixed": _run_restricted_filing_search(state, fixed_tools=True),
+            "react": _run_restricted_filing_search(state, fixed_tools=False)}

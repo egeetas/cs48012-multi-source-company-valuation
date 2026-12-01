@@ -17,7 +17,7 @@ import json
 import pytest
 
 from src import anomaly_investigator
-from src.agents import node_investigate_anomalies, node_valuation_engine
+from src.agents import node_baseline_fallback, node_investigate_anomalies, node_valuation_engine
 from src.evidence_gate import verify_findings
 from src.filing_text import load_annual_report
 from src.investigation_signals import detect_investigation_signals
@@ -99,6 +99,18 @@ def test_replayed_disney_trap_changes_no_figure(monkeypatch):
     update = node_valuation_engine({**state, "investigation": investigation, "plan": {"methods": ["pe_ratio"]},
                                     "assumptions": {}})
     assert update["normalized_valuation"] == {}
+
+
+def test_g2_fallback_preserves_meta_filing_adjustments(monkeypatch):
+    state, investigation, _ = _investigate("META", monkeypatch)
+    update = node_baseline_fallback({**state, "investigation": investigation})
+    adjusted = update["normalized_valuation"]
+
+    assert {item["metric"] for item in adjusted["applied"]} == {"net_income", "shares_outstanding"}
+    assert adjusted["results"]["dcf"]["assumptions_used"]["shares_outstanding"] == 2.53e9
+    assert adjusted["results"]["dcf"]["assumptions_used"]["growth_rate"] == (
+        update["valuation"]["dcf"]["assumptions_used"]["growth_rate"]
+    )
 
 
 # 3. Without the agent ──────────────────────────────────────

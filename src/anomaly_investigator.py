@@ -220,7 +220,8 @@ def investigate(signals: list[dict], document: FilingDocument | None, raw_edgar_
                 args = json.loads(call.function.arguments or "{}")
             except json.JSONDecodeError:
                 args = None
-            trace.append(f"[TOOL {tool_calls}/{MAX_TOOL_CALLS}] {name}({(call.function.arguments or '')[:100]})")
+            arguments = (call.function.arguments or "")[:240] if name != "submit_findings" else ""
+            trace.append(f"[TOOL {tool_calls}/{MAX_TOOL_CALLS}] {name}({arguments})")
 
             if not isinstance(args, dict):
                 result = {"error": "Arguments must be a JSON object."}
@@ -246,9 +247,19 @@ def investigate(signals: list[dict], document: FilingDocument | None, raw_edgar_
             else:
                 result = {"error": f"Unknown tool {name}."}
 
-            if name == "search_filing" and isinstance(result, dict) and "matches" in result:
+            if "error" in result:
+                trace.append(f"[RESULT] {result['error']}")
+            elif name == "search_filing":
                 found = ", ".join(m["id"] for m in result["matches"]) or "no matches"
                 trace.append(f"[OBSERVATION] search returned {found}")
+            elif name == "read_paragraphs":
+                paragraphs = ", ".join(p["id"] for p in result["paragraphs"])
+                trace.append(f"[RESULT] Read paragraphs {paragraphs}")
+            elif name == "get_outline":
+                trace.append(f"[RESULT] Listed {len(result['sections'])} filing sections")
+            elif name == "lookup_xbrl":
+                count = sum(len(values) for values in result["annual_values"].values())
+                trace.append(f"[RESULT] Returned {count} annual values")
             messages.append({"role": "tool", "tool_call_id": call.id, "content": json.dumps(result)})
         if done:
             break

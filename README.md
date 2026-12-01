@@ -171,21 +171,17 @@ python main.py
 
 The system will prompt for a ticker symbol (e.g., AAPL, MSFT, TSLA) and run the full pipeline.
 
-### Compare the pipeline with the deterministic baseline
+### Streamlit and presentation cases
 
-Run `python -m streamlit run app.py`, turn off Demo Mode, and run a ticker. **Baseline Comparison** shows the rule-based DCF alongside the pipeline result from the same SEC data and DCF calculation. System A uses 70% of historical revenue CAGR, a 10% discount rate, and 2.5% terminal growth. System B runs the methods selected in the filing plan and shows a DCF only if that method succeeds. A G2 fallback is identified in the comparison. Demo Mode uses mock model responses for offline display.
+Set `OPENAI_API_KEY` in `.env` and run `python -m streamlit run app.py`. Choose a company from the dropdown or select **Other ticker**, then select **Run analysis**. **Tool calls** opens first and lists the tools in call order, with inputs, search matches and evidence checks. **Investigation** shows the findings and their supporting 10-K passages. **Valuation** shows the effect of verified adjustments on the methods that ran.
 
-After a completed live ReAct run, choose **Run fixed tools + LLM** to populate System C. C reuses that run's normalized SEC inputs, executes a preset analysis sequence, and asks the same model to produce a plan without choosing tools. The assumption generator, G2 checks, and valuation engine are shared with B. The table and exported JSON include the control results and trace. This compares the workflows as implemented, including differences in the evidence passed to their planning prompts.
+| Ticker | Recorded period | Finding and valuation decision |
+|--------|-----------------|--------------------------------|
+| META | FY2025 | The 10-K disclosed a $15.93B one-time tax charge. The agent added it back to adjusted net income and recovered 2.53B period-end shares from the filing. It explained the revenue increase through advertising growth and used reported revenue. |
+| DIS | FY2026 | Hulu-related tax benefits and a favorable tax resolution affected the prior year. The agent explained the year-over-year change and used reported current-year figures. |
+| F | FY2025 | Non-cash impairments explained why Ford reported a net loss alongside positive operating cash flow. The agent used reported figures. |
 
-For the **META FY2025** progress case, both workflows can access a curated local excerpt from its SEC 10-K. ReAct can compare the change in operating margin with the change in net margin, then decide whether to investigate. It chooses its filing search terms and can reformulate the query if no passage matches. If it finds a relevant tax charge, it can pass the returned evidence ID to `assess_tax_charge` to check the annual XBRL inputs. The fixed-tool control uses one preset query and assesses the matches. A supported scenario appears as a separate basic EPS and P/E sensitivity using the same multiple. **Pipeline Trace** shows the margin observation, search results, and input assessment. The local passage index covers this filing only.
-
-At the top of **Baseline Comparison**, select **Run search recovery comparison**. Both planners use the same financial data and the same excerpt with the broad `tax` and `taxes` search keywords removed. The test shows each workflow's validated disclosure, EPS sensitivity, and implied P/E value alongside the search traces. It measures adaptation to a search miss against the current one-query control.
-
-For the same filing, the engine has a verified supplement to Company Facts from the consolidated balance sheet. ReAct can check DCF inputs and chooses whether to retrieve the period-end shares through `lookup_filing_shares` or to use other methods. If it selects DCF without retrieving this supplemental fact, the engine skips that method and explains why. The deterministic baseline uses the verified fact directly. The fixed-tool control retrieves it through its preset sequence. The comparison links to the filing.
-
-For an operating company, a low financial-health score combined with a net loss and non-positive free cash flow opens a comparable-company review before any growth analysis. For banks identified by their SEC SIC, `classify_archetype` leads to a balance-sheet review using book equity and reported earnings. The bank review reports equity/assets and return on ending equity. Regulatory capital, funding liquidity, and asset quality are outside this review. The trace records the observations that guide these tool choices.
-
-Use **Ticker Symbol** or **Quick Select** in Live Mode. A company needs supported annual XBRL facts for the desired valuation methods. **Cached Company** in Demo Mode lists available local SEC snapshots, which are saved after a successful live fetch.
+Replay the recorded investigations against the SEC snapshots with `python -m pytest tests/test_agentic_pipeline.py -q`. Streamlit starts fresh analyses using the latest available annual SEC data. For an eligible Meta FY2025 analysis, open **Tool calls → 10-K search retry trial** to run the filing analyst against an index with broad tax keywords removed. The tool list shows the queries the analyst actually chooses and whether each query finds the passage.
 
 ### Run Tests
 

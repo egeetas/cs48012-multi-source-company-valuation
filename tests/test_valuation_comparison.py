@@ -199,6 +199,12 @@ def test_filing_recovery_comparison_shares_restricted_index(monkeypatch):
     assert outcomes["fixed"]["evidence_sensitivity"] == {}
     assert outcomes["react"]["evidence_sensitivity"]["scenario_basic_eps"] == 30.30
 
+    received_indexes.clear()
+    trial = agents.run_filing_search_trial(reference)
+    assert trial == outcomes["react"]
+    assert len(received_indexes) == 1
+    assert search_evidence("tax provision", reference["filing_evidence"])
+
 
 def test_react_only_uses_a_filing_supplement_it_retrieved(valuation_state):
     valuation_state["financials"]["financials"]["shares_outstanding"]["source_accession"] = "verified-10-k"
