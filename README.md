@@ -1,42 +1,292 @@
-# Multi-Source Company Valuation Agent — Group 13
+# Multi-Source Company Valuation Agent
 
-Phase A tests one question before any valuation: how did 3M's continuing-operations net sales change from FY2023 to FY2024?
+An AI-powered financial analysis system that automates company valuation using SEC EDGAR data, LangGraph orchestration, and a hybrid deterministic-agentic architecture.
 
-## Run locally
+**Course:** CS48012 — Agentic AI Systems: Architecture and Deployment  
+**University:** Sabanci University, Fall 2026
 
-Requires Python 3.8+ and no dependencies, network, or credentials.
+---
 
-```sh
-python3 -B demo.py
+## Architecture Overview
+
+```
+SEC EDGAR API
+     │
+     ▼
+┌─────────────┐     ┌──────────────┐     ┌─────────────────┐
+│ EDGAR Client│────▶│XBRL Normalize│────▶│ Gate G1 (Schema) │
+└─────────────┘     └──────────────┘     └────────┬────────┘
+                                                   │
+                                                   ▼
+                                         ┌─────────────────┐
+                                         │  Anomaly Scanner │
+                                         └────────┬────────┘
+                                                   │
+                                                   ▼
+                                     ┌──────────────────────────┐
+                                     │  Filing Analyst (ReAct)  │
+                                     │  ┌────────────────────┐  │
+                                     │  │ 7 Tools:           │  │
+                                     │  │ • classify_arch.   │  │
+                                     │  │ • lookup_peers     │  │
+                                     │  │ • suggest_methods  │  │
+                                     │  │ • identify_adj.    │  │
+                                     │  │ • growth_metrics   │  │
+                                     │  │ • margin_trends    │  │
+                                     │  │ • financial_health │  │
+                                     │  └────────────────────┘  │
+                                     │  ≤ 8 tool calls (bound)  │
+                                     └────────────┬─────────────┘
+                                                   │
+                                                   ▼
+                                     ┌──────────────────────────┐
+                                     │  Assumption Generator    │◀─┐
+                                     │  (LLM)                   │  │
+                                     └────────────┬─────────────┘  │
+                                                   │               │
+                                                   ▼               │
+                                     ┌──────────────────────────┐  │
+                                     │  Gate G2 (Assumptions)   │──┘
+                                     │  max 3 retries           │
+                                     └────────────┬─────────────┘
+                                                   │ ✓
+                                                   ▼
+                                     ┌──────────────────────────┐
+                                     │  Valuation Engine (DCF)  │
+                                     └────────────┬─────────────┘
+                                                   │
+                                                   ▼
+                                     ┌──────────────────────────┐
+                                     │  Report Writer (LLM)     │
+                                     └────────────┬─────────────┘
+                                                   │
+                                                   ▼
+                                     ┌──────────────────────────┐
+                                     │  Gate G3 (Presence)      │
+                                     └────────────┬─────────────┘
+                                                   │
+                                                   ▼
+                                              Final Report
 ```
 
-Run the controls with `python3 -B -m unittest -v`.
+### Design Principles
 
-## What this demonstrates
+| Component | Type | Why |
+|-----------|------|-----|
+| 8 Deterministic Tools | Code (0 tokens) | Financial math must be exact — no hallucination risk |
+| Filing Analyst | ReAct Agent (bounded) | Needs judgment to classify company archetype and select methods |
+| Assumption Generator | Single LLM Call | Generates financial assumptions from context |
+| Report Writer | Single LLM Call | Natural language synthesis of numerical results |
+| 3 Gates (G1, G2, G3) | Deterministic Code | The mechanism that checks LLM output must NOT be LLM |
 
-- `fixture.json` contains three annual observations and summaries of evidence from official filings. Amounts are USD millions. Filing year, fiscal period, reporting scope, and source location are kept separate.
-- `demo.py` selects a unique pair from the later filing with the same company, metric, scope, unit, and full-year periods. The pair must be linked to both scope and amount evidence. Python then calculates the change or emits a warning.
-- `test_demo.py` keeps expected answers separate and checks that a missing comparable record or scope note does not produce a percentage.
+### Key Concepts (from course lectures)
 
-Mixing 32,681 from the FY2023 report with 24,575 from the FY2024 filing gives about −24.80%, but those amounts cover different operations. The FY2024 filing shows 24,610 and 24,575 on the same continuing-operations basis, giving −0.14%. This is not organic growth. The FY2023 amount was valid for its original reporting scope.
+- **ReAct Framework** (Lecture 7): Filing Analyst uses Thought → Action → Observation loop, bounded at ≤8 tool calls
+- **Context Engineering** (Lecture 5): Structured scratchpad carries financial data through the pipeline
+- **Evaluator-Optimizer Loop** (Lectures 2–3): Python G2 checks the proposed rates, sends findings to the LLM for revision, and checks again. Up to three checks (two revisions) run before System A takes over. The trace keeps each check's findings and routing uses only the latest check.
+- **Gate Design**: Gates are intentionally deterministic — LLM checking LLM defeats the purpose
 
-The rule-based control was implemented and tested. The evidence links are manually curated, so the test is not proof of automatic scope discovery. The adaptive agent is proposed and was not run. A future fair comparison would give both branches the same records, evidence access, and calculation, with the model free to choose up to two evidence lookups or abstain. This demo has no live API, connected model, valuation, or performance benchmark. “Multi-source” here means filing observations plus table and note evidence, not independent providers.
+---
 
-## Official sources
+## Project Structure
 
-- [3M FY2023 Annual Report — Consolidated Statement of Income (Loss)](https://www.sec.gov/Archives/edgar/data/66740/000130817924000309/mmm4298631-ars.pdf)
-- [3M FY2024 Form 10-K — income statement, Note 2 and Note 3](https://www.sec.gov/Archives/edgar/data/66740/000006674025000006/mmm-20241231.htm)
-
-## Extended financial-input checks
-
-The comparison engine now lives in `comparison.py`, independently of terminal presentation. The same rule supports 3M's calendar fiscal years and Apple's 52/53-week fiscal years. It requires consecutive full-year date ranges, matching issuer and units, the requested scope, and evidence for both amounts. Missing or ambiguous evidence produces a warning with no percentage.
-
-```sh
-python3 -B demo.py --company Apple --scope consolidated --metric net_sales --metric operating_income
-python3 -B demo.py --company Apple --scope consolidated --metric operating_income --json
-python3 -B -m unittest -v
+```
+valuation-agent/
+├── main.py                  # CLI entry point (Rich terminal UI)
+├── requirements.txt         # Python dependencies
+├── .env.example             # Configuration template
+├── README.md                # This file
+│
+├── src/
+│   ├── __init__.py
+│   ├── models.py            # Pydantic models & TypedDict state (272 lines)
+│   ├── edgar_client.py      # SEC EDGAR API client (197 lines)
+│   ├── tools.py             # 8 deterministic tools + 3 gates (690 lines)
+│   ├── filing_analyst.py    # ReAct agent with 7 tools (740 lines)
+│   └── agents.py            # LangGraph pipeline orchestration (578 lines)
+│
+├── tests/
+│   ├── __init__.py
+│   ├── test_tools.py        # 28 tests for deterministic tools & gates
+│   ├── test_filing_analyst_tools.py  # 33 tests for analyst tools
+│   └── test_models.py       # 15 tests for Pydantic models
+│
+└── data/                    # Cached EDGAR responses & reports
+    ├── aapl_edgar_cache.json
+    └── aapl_valuation_report.json
 ```
 
-Apple's FY2024 filing shows consolidated net sales up 2.02% and operating income up 7.80% from FY2023. These are reported year-over-year changes, not growth adjusted for the extra week in FY2023. Apple is an additional documented example, not an independent accuracy benchmark. The offline fixture was checked against the [FY2024 Form 10-K](https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm) and [SEC Company Facts](https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json). No network requests are made by the demo itself.
+**Total: ~4,000 lines of code | 76 unit tests**
 
-JSON output includes the selected records, filing and evidence on success. The process exits with status 1 if any requested metric cannot be compared. Source mapping is still manually curated. A model, automatic document parsing, and a valuation engine remain outside this version.
+---
+
+## Setup
+
+### Prerequisites
+
+- Python 3.10+
+- OpenAI API key (for live mode)
+
+### Installation
+
+```bash
+# Clone the repository
+git clone <repo-url>
+cd valuation-agent
+
+# Create virtual environment
+python -m venv venv
+source venv/bin/activate      # Linux/Mac
+venv\Scripts\activate         # Windows
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Configure environment
+cp .env.example .env
+# Edit .env and add your OPENAI_API_KEY
+```
+
+### Configuration (.env)
+
+```env
+OPENAI_API_KEY=sk-your-key-here    # Required for live mode
+DEMO_MODE=true                      # Set to false for live API calls
+```
+
+---
+
+## Usage
+
+### Run Analysis
+
+```bash
+# Demo mode (no API key needed)
+python main.py
+
+# Live mode (requires API key)
+# Set DEMO_MODE=false in .env first
+python main.py
+```
+
+The system will prompt for a ticker symbol (e.g., AAPL, MSFT, TSLA) and run the full pipeline.
+
+### Compare the pipeline with the deterministic baseline
+
+Run `python -m streamlit run app.py`, turn off Demo Mode, and run a ticker. **Baseline Comparison** shows the rule-based DCF alongside the pipeline result from the same SEC data and DCF calculation. System A uses 70% of historical revenue CAGR, a 10% discount rate, and 2.5% terminal growth. System B runs the methods selected in the filing plan and shows a DCF only if that method succeeds. A G2 fallback is identified in the comparison. Demo Mode uses mock model responses for offline display.
+
+After a completed live ReAct run, choose **Run fixed tools + LLM** to populate System C. C reuses that run's normalized SEC inputs, executes a preset analysis sequence, and asks the same model to produce a plan without choosing tools. The assumption generator, G2 checks, and valuation engine are shared with B. The table and exported JSON include the control results and trace. This compares the workflows as implemented, including differences in the evidence passed to their planning prompts.
+
+For the **META FY2025** progress case, both workflows can access a curated local excerpt from its SEC 10-K. ReAct can compare the change in operating margin with the change in net margin, then decide whether to investigate. It chooses its filing search terms and can reformulate the query if no passage matches. If it finds a relevant tax charge, it can pass the returned evidence ID to `assess_tax_charge` to check the annual XBRL inputs. The fixed-tool control uses one preset query and assesses the matches. A supported scenario appears as a separate basic EPS and P/E sensitivity using the same multiple. **Pipeline Trace** shows the margin observation, search results, and input assessment. The local passage index covers this filing only.
+
+At the top of **Baseline Comparison**, select **Run search recovery comparison**. Both planners use the same financial data and the same excerpt with the broad `tax` and `taxes` search keywords removed. The test shows each workflow's validated disclosure, EPS sensitivity, and implied P/E value alongside the search traces. It measures adaptation to a search miss against the current one-query control.
+
+For the same filing, the engine has a verified supplement to Company Facts from the consolidated balance sheet. ReAct can check DCF inputs and chooses whether to retrieve the period-end shares through `lookup_filing_shares` or to use other methods. If it selects DCF without retrieving this supplemental fact, the engine skips that method and explains why. The deterministic baseline uses the verified fact directly. The fixed-tool control retrieves it through its preset sequence. The comparison links to the filing.
+
+For an operating company, a low financial-health score combined with a net loss and non-positive free cash flow opens a comparable-company review before any growth analysis. For banks identified by their SEC SIC, `classify_archetype` leads to a balance-sheet review using book equity and reported earnings. The bank review reports equity/assets and return on ending equity. Regulatory capital, funding liquidity, and asset quality are outside this review. The trace records the observations that guide these tool choices.
+
+Use **Ticker Symbol** or **Quick Select** in Live Mode. A company needs supported annual XBRL facts for the desired valuation methods. **Cached Company** in Demo Mode lists available local SEC snapshots, which are saved after a successful live fetch.
+
+### Run Tests
+
+```bash
+# Run all tests
+python -m pytest tests/ -v
+
+# Run specific test file
+python -m pytest tests/test_tools.py -v
+python -m pytest tests/test_filing_analyst_tools.py -v
+python -m pytest tests/test_models.py -v
+
+# Run with coverage
+python -m pytest tests/ -v --tb=short
+```
+
+---
+
+## Pipeline Flow
+
+1. **EDGAR Client** — Fetches 10-K filing data from SEC EDGAR XBRL API
+2. **XBRL Normalizer** — Standardizes financial fields (Revenue, NetIncome, etc.)
+3. **Gate G1 (Schema)** — Validates data completeness and balance sheet identity
+4. **Anomaly Scanner** — Detects 4 anomaly types: revenue spike/drop (>50% YoY), negative equity, negative operating income, high R&D intensity (>25%)
+5. **Filing Analyst (ReAct)** — Classifies company into 1 of 4 archetypes, selects valuation methods, identifies peers
+6. **Assumption Generator (LLM)** — Generates DCF assumptions (growth rate, discount rate, terminal rate)
+7. **Gate G2 (Assumptions)** — Checks numeric bounds and consistency. Allows up to two revisions before falling back to System A.
+8. **Valuation Engine** — Runs the selected methods and computes a deterministic DCF on the same financial inputs for comparison
+9. **Report Writer (LLM)** — Generates natural language investment report
+10. **Gate G3 (Report Presence)** — Checks that the report contains text. Numeric and citation checks are planned for the final demo.
+
+### Company Archetypes
+
+| Archetype | Criteria | Primary Method |
+|-----------|----------|----------------|
+| `mature_stable` | Default (steady growth, positive margins) | DCF |
+| `high_growth` | Revenue growth >15% AND R&D >15% | EV/Sales |
+| `turnaround` | Operating loss OR revenue decline >5% | P/B |
+| `cyclical` | Revenue volatility >30% | Normalized PE |
+
+### Anomaly Detection Rules
+
+| Anomaly | Trigger | Severity |
+|---------|---------|----------|
+| Revenue spike | >50% YoY growth | High |
+| Revenue drop | >50% YoY decline | High |
+| Negative equity | Stockholders' equity < 0 | High |
+| Negative operating income | Operating income < 0 | Medium |
+| High R&D intensity | R&D / Revenue > 25% | Low |
+
+---
+
+## Testing Strategy
+
+Only **deterministic components** are unit tested (76 tests). LLM-dependent components are verified at **runtime** by the three Gates:
+
+| Component | Testing Method |
+|-----------|---------------|
+| DCF Engine, Ratios, Multiples | Unit tests (exact math) |
+| Anomaly Detection | Unit tests (rule-based) |
+| Gates G1, G2, G3 | Unit tests (boundary checks) |
+| Archetype Classifier | Unit tests (threshold logic) |
+| Peer Lookup, Method Selection | Unit tests (mapping logic) |
+| Growth Metrics, Margins, Health | Unit tests (calculations) |
+| Filing Analyst (ReAct) | Runtime — G1 validates input |
+| Assumption Generator (LLM) | Runtime — G2 validates output |
+| Report Writer (LLM) | Runtime — G3 checks report presence |
+
+---
+
+## Supported Tickers
+
+The system works for **any company listed on SEC EDGAR**. Peer comparison quality varies:
+
+- **Full peer support:** AAPL, MSFT, TSLA, AMZN, GOOGL, META, NVDA, JPM, GS, BAC, JNJ, PFE, UNH, XOM, CVX, WMT, COST, DIS, NFLX, CRM
+- **Fallback (SPY benchmark):** All other SEC-listed companies
+
+---
+
+## Technology Stack
+
+- **LangGraph** — State machine orchestration with conditional edges
+- **LangChain + OpenAI** — LLM integration with tool binding
+- **Pydantic v2** — Type-safe data models with validation
+- **SEC EDGAR XBRL API** — Financial data source (no API key needed)
+- **Rich** — Terminal UI with progress indicators
+- **pytest** — Unit testing framework
+
+---
+
+## Demo Mode
+
+Set `DEMO_MODE=true` in `.env` to run without an API key. Demo mode uses a `MockLLM` class that:
+
+- Bypasses all agentic behavior (no ReAct loop)
+- Uses `_deterministic_plan()` instead of LLM calls
+- Produces consistent, reproducible output
+- Useful for testing pipeline flow and presentation demos
+
+---
+
+## License
+
+Academic project — Sabanci University CS48012, Fall 2026.
