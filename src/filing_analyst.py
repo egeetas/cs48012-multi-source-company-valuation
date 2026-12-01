@@ -24,6 +24,7 @@ from langchain_core.tools import tool
 
 from .filing_evidence import search_evidence, tax_charge_inputs
 from .tools import dcf_inputs
+from .llm_client import chat_step, configured_model
 from .models import (
     Adjustment,
     CompanyArchetype,
@@ -1071,7 +1072,7 @@ def _run_react_tool_calling(llm, scratchpad, filing_evidence, fins, historical, 
     except Exception as e:
         raise RuntimeError(f"STEP-C client init: {type(e).__name__}: {e}") from e
 
-    model_name = getattr(llm, "model_name", None) or getattr(llm, "model", "gpt-4o-mini")
+    model_name = getattr(llm, "model_name", None) or getattr(llm, "model", None) or configured_model()
 
     # ── Step D: Build messages ──
     messages = [
@@ -1106,34 +1107,20 @@ def _run_react_tool_calling(llm, scratchpad, filing_evidence, fins, historical, 
         else:
             tool_choice = "auto" if successful_tool_calls else "required"
 
-        # E1: Call OpenAI
+        # E1-E2: Call OpenAI (Chat Completions or Responses API, chosen by model)
         try:
-            response = client.chat.completions.create(
-                model=model_name,
-                messages=messages,
-                tools=tool_schemas,
-                tool_choice=tool_choice,
-                parallel_tool_calls=False,
-                response_format={"type": "json_object"},
-                temperature=0,
-            )
+            msg = chat_step(client, model_name, messages, tool_schemas, tool_choice=tool_choice,
+                            parallel_tool_calls=False, json_output=True)
         except Exception as e:
             raise RuntimeError(
                 f"STEP-E1 API call (step {step}): {type(e).__name__}: {e}"
             ) from e
 
-        # E2: Parse response
-        try:
-            choice = response.choices[0]
-            msg = choice.message
-        except Exception as e:
-            raise RuntimeError(
-                f"STEP-E2 parse response: {type(e).__name__}: {e}"
-            ) from e
-
         # E3: Build assistant message for history
         try:
             assistant_msg = {"role": "assistant", "content": msg.content or ""}
+            if msg.response_items:
+                assistant_msg["_response_items"] = msg.response_items
             if msg.tool_calls:
                 assistant_msg["tool_calls"] = [
                     {

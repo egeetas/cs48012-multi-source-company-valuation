@@ -24,6 +24,7 @@ import os
 from .evidence_gate import verify_findings
 from .filing_text import FilingDocument
 from .investigation_signals import summarize_signals
+from .llm_client import chat_step
 
 MAX_TOOL_CALLS = 14
 MAX_SUBMISSIONS = 2
@@ -42,15 +43,20 @@ How to work:
   your query when a search returns nothing relevant. The outline shows how the filing is organized.
 - Cross-check amounts against XBRL facts when a passage states a figure.
 - Mark a signal "unexplained" if the filing does not explain it. Do not guess.
-- Quotes must be copied exactly from paragraphs returned by search_filing or read_paragraphs.
+- Quotes must be copied exactly from paragraphs returned by search_filing or read_paragraphs, with
+  the ID of the paragraph the text came from. Never write a quote from memory or from the summary.
+  A figure in the financial summary is not evidence.
 - Propose an adjustment only when the signal allows it and the quoted text states the amount.
-  exclude_non_recurring: the filing describes a specific item as discrete or not expected to recur.
-  Use direction add_back for a charge or deduct for a gain; set "recurring": false.
+  exclude_non_recurring: a specific charge or gain the filing attributes to a one-time event.
+  Judge the amount itself: a charge recorded once when an event occurred is non-recurring even if
+  related effects continue in later years. Use direction add_back for a charge or deduct for a gain;
+  set "recurring": false.
   set_share_count: the period-end common shares outstanding the filing reports (sum the classes).
 - Amounts are in units: USD for money, shares for share counts (for example 15930000000).
 
 When done, call submit_findings with one finding per signal. If the gate rejects a finding, it
-returns the reason; fix that finding and submit again. Budget: at most {budget} tool calls."""
+returns the reason. Fix that finding, retrieving the passage again if needed, and submit again.
+Budget: at most {budget} tool calls."""
 
 TOOL_SCHEMAS = [
     {"type": "function", "function": {
@@ -189,17 +195,18 @@ def investigate(signals: list[dict], document: FilingDocument | None, raw_edgar_
     while tool_calls < MAX_TOOL_CALLS:
         # The last call of the budget must be a submission, so the evidence found is not lost.
         last_call = tool_calls == MAX_TOOL_CALLS - 1 and submissions == 0
-        response = client.chat.completions.create(
-            model=model_name, messages=messages, tools=TOOL_SCHEMAS,
+        message = chat_step(
+            client, model_name, messages, TOOL_SCHEMAS, parallel_tool_calls=False,
             tool_choice={"type": "function", "function": {"name": "submit_findings"}} if last_call else "required",
-            parallel_tool_calls=False, temperature=0,
         )
-        message = response.choices[0].message
-        calls = message.tool_calls or []
-        messages.append({"role": "assistant", "content": message.content or "", "tool_calls": [
+        calls = message.tool_calls
+        assistant = {"role": "assistant", "content": message.content, "tool_calls": [
             {"id": c.id, "type": "function", "function": {"name": c.function.name, "arguments": c.function.arguments}}
             for c in calls
-        ]})
+        ]}
+        if message.response_items:
+            assistant["_response_items"] = message.response_items
+        messages.append(assistant)
         if not calls:
             break
         done = False
@@ -224,8 +231,10 @@ def investigate(signals: list[dict], document: FilingDocument | None, raw_edgar_
                 result = {"accepted": [f["signal_id"] for f in accepted],
                           "rejected": [{"signal_id": r["signal_id"], "reason": r["reason"]} for r in rejected]}
                 if not done:
-                    result["instruction"] = ("Fix the rejected findings and call submit_findings again with "
-                                             "all findings. Accepted findings must be resubmitted unchanged.")
+                    result["instruction"] = (
+                        "Fix the rejected findings. You may search or read paragraphs before resubmitting; "
+                        "the next submission is the last. Submit all findings again, accepted ones unchanged, "
+                        "or mark a signal unexplained if the filing text does not support it.")
             elif name in tools:
                 try:
                     result = tools[name](**args)

@@ -82,6 +82,11 @@ def verify_findings(findings: list[dict], signals: list[dict], document: FilingD
             continue
 
         adjustment = finding.get("adjustment")
+        if signal.get("requires_adjustment") and not adjustment:
+            rejected.append(_reject(finding, "This signal is a missing input. It is explained only by the value "
+                                             f"the filing states ({signal['allowed_adjustments'][0]}). "
+                                             "Submit that adjustment or mark the signal unexplained."))
+            continue
         if adjustment:
             reason = _verify_adjustment(adjustment, finding, signal, evidence)
             if reason:
@@ -101,17 +106,25 @@ def _verify_evidence(items: list[dict], document: FilingDocument,
         return [], "An explained finding needs at least one quote from the filing."
     verified = []
     for item in items:
-        pid, quote = item.get("paragraph_id", ""), item.get("quote", "")
-        if pid not in retrieved_ids:
-            return [], f"Paragraph {pid} was not retrieved by a search or read in this run."
-        paragraph = document.paragraph(pid)
-        if paragraph is None:
-            return [], f"Paragraph {pid} does not exist in the filing."
-        if len(normalize_quote_text(quote)) < MIN_QUOTE_CHARS:
+        pid = item.get("paragraph_id", "")
+        # A quote may end mid-sentence: ignore closing punctuation and quotation marks the agent added.
+        quote = normalize_quote_text(item.get("quote", "")).strip(" \"'").rstrip(".,;:")
+        if len(quote) < MIN_QUOTE_CHARS:
             return [], f"The quote from {pid} is shorter than {MIN_QUOTE_CHARS} characters."
-        if normalize_quote_text(quote) not in normalize_quote_text(paragraph["text"]):
-            return [], f"The quote is not verbatim text from paragraph {pid}."
-        verified.append({"paragraph_id": pid, "section": paragraph["section"], "quote": quote})
+        paragraph = document.paragraph(pid) if pid in retrieved_ids else None
+        if paragraph and quote in normalize_quote_text(paragraph["text"]):
+            verified.append({"paragraph_id": pid, "section": paragraph["section"], "quote": item["quote"]})
+            continue
+        # Tell the agent where the text really is, if it retrieved it. The agent must resubmit the citation.
+        located = [other for other in sorted(retrieved_ids)
+                   if quote in normalize_quote_text((document.paragraph(other) or {}).get("text", ""))]
+        if located:
+            return [], f"The quote appears in paragraph {located[0]}, not {pid}. Cite {located[0]}."
+        if pid not in retrieved_ids:
+            return [], (f"Paragraph {pid} was not retrieved by a search or read in this run, and the quote is not "
+                        "in any retrieved paragraph. Retrieve the passage first and copy the quote from the tool output.")
+        return [], (f"The quote is not verbatim text from paragraph {pid} or any other retrieved paragraph. "
+                    "Copy the sentence exactly as the tool output shows it.")
     return verified, ""
 
 

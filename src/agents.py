@@ -112,8 +112,8 @@ def _get_llm(demo_mode: bool):
         return MockLLM()
 
     try:
-        from langchain_openai import ChatOpenAI
-        return ChatOpenAI(model="gpt-4o-mini", temperature=0, cache=False)
+        from .llm_client import chat_model, configured_model
+        return chat_model(configured_model())
     except Exception:
         return MockLLM()
 
@@ -190,8 +190,11 @@ def _financial_summary(financials: dict) -> str:
             "free_cash_flow", "eps_basic", "weighted_average_basic_shares", "shares_outstanding")
     lines = [f"Company: {financials.get('company_name', '')} ({financials.get('ticker', '')}), "
              f"fiscal period ending {financials.get('period_end', '')}"]
+    # Only XBRL facts. A value supplemented from filing text (source_accession) is what the
+    # investigator has to find and cite itself, so it is left out.
     lines += [f"  {key}: {fins[key]['value']:,} ({fins[key].get('xbrl_concept', '')})"
-              for key in keys if fins.get(key, {}).get("value") is not None]
+              for key in keys
+              if fins.get(key, {}).get("value") is not None and not fins[key].get("source_accession")]
     return "\n".join(lines)
 
 

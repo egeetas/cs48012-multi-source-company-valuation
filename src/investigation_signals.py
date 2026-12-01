@@ -119,7 +119,7 @@ def detect_investigation_signals(financials: dict, historical: dict, raw_edgar_d
             "kind": "missing_share_count", "severity": "high",
             "observation": "The XBRL company facts do not include a period-end common share count.",
             "question": "What number of common shares outstanding does the filing report?",
-            "allowed_adjustments": ["set_share_count"], "data": data,
+            "allowed_adjustments": ["set_share_count"], "requires_adjustment": True, "data": data,
         })
 
     # 5. Discontinued operations reported in XBRL.

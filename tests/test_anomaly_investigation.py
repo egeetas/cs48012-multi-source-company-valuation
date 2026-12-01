@@ -334,3 +334,39 @@ def test_valuation_engine_reports_normalized_results_only_from_verified_adjustme
     assert normalized["results"]["pe_ratio"]["basis_value"] == 16.0
     assert "dcf" in normalized["results"]
     assert node_valuation_engine({**state, "investigation": {}})["normalized_valuation"] == {}
+
+
+def test_gate_points_to_the_retrieved_paragraph_that_holds_a_misattributed_quote():
+    document = _document()
+    signals = detect_investigation_signals(FINANCIALS, HISTORICAL, RAW)
+    charge_id, other_id = _pid(document, "valuation allowance"), _pid(document, "advertising demand")
+    finding = _findings(document)[:1]
+    finding[0]["evidence"][0]["paragraph_id"] = other_id
+    _, rejected = verify_findings(finding, signals, document, {charge_id, other_id})
+    assert rejected[0]["reason"] == f"The quote appears in paragraph {charge_id}, not {other_id}. Cite {charge_id}."
+    _, rejected = verify_findings(finding, signals, document, {other_id})
+    assert "not verbatim text from paragraph" in rejected[0]["reason"]
+
+
+def test_gate_requires_the_value_to_explain_a_missing_input():
+    document = _document()
+    signals = detect_investigation_signals(FINANCIALS, HISTORICAL, RAW)
+    finding = _findings(document)[1:]
+    finding[0]["adjustment"] = None
+    _, rejected = verify_findings(finding, signals, document, set(document._paragraphs))
+    assert "missing input" in rejected[0]["reason"]
+    accepted, _ = verify_findings([{"signal_id": "S2", "status": "unexplained", "cause": "Not stated."}],
+                                  signals, document, set())
+    assert accepted[0]["status"] == "unexplained"
+
+
+def test_gate_accepts_a_quote_cut_mid_sentence_with_added_punctuation():
+    document = _document()
+    signals = detect_investigation_signals(FINANCIALS, HISTORICAL, RAW)
+    finding = _findings(document)[:1]
+    finding[0]["evidence"][0]["quote"] = '"We recorded a $10.0 billion charge in the third quarter."'
+    accepted, rejected = verify_findings(finding, signals, document, set(document._paragraphs))
+    assert rejected == [] and accepted[0]["signal_id"] == "S1"
+    finding[0]["evidence"][0]["quote"] = "We recorded a $10.0 billion charge in the fourth quarter."
+    _, rejected = verify_findings(finding, signals, document, set(document._paragraphs))
+    assert "not verbatim" in rejected[0]["reason"]
