@@ -1,0 +1,190 @@
+{
+ "case": "F FY2025",
+ "model": "gpt-6.2-sol",
+ "recorded": "2026-12-01",
+ "outcome": {
+  "status": "completed",
+  "tool_calls": 12,
+  "usage": {
+   "input_tokens": 57864,
+   "output_tokens": 916
+  },
+  "grades": [
+   {
+    "kind": "earnings_cash_divergence",
+    "signal_id": "S1",
+    "grade": "correct",
+    "reason": "explained, no adjustment",
+    "required": true
+   }
+  ],
+  "findings": [
+   {
+    "signal_id": "S1",
+    "status": "explained",
+    "cause": "The $29.444 billion bridge from net loss to operating cash flow primarily reflects $9.435 billion of EV impairments/program cancellation write-downs, $7.834 billion of depreciation and tooling amortization, and $3.572 billion of equity-method losses and impairments net of dividends. Working-capital changes included $10.103 billion from higher payables and accrued and other liabilities and $4.992 billion from lower wholesale and other finance receivables, partly offset by a $4.536 billion deferred tax benefit reversal and a $2.791 billion increase in accounts receivable and other assets.",
+    "adjustment": null,
+    "evidence": [
+     "P2177",
+     "P2178",
+     "P2179",
+     "P2181",
+     "P2182",
+     "P2186",
+     "P2187",
+     "P2193",
+     "P2194",
+     "P2195",
+     "P2197",
+     "P2199"
+    ]
+   }
+  ]
+ },
+ "steps": [
+  {
+   "observation": "5f7a587a8b60c2b2b00fa9a7d1fd40d4477cac0a03645cd85f9676dd4bacfeb1",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_c582718e15f14044a9c5d36484e6dcd7",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"21,282\"}"
+    }
+   ]
+  },
+  {
+   "observation": "87d33459104f889097a7280e111b7072ae999d8c978f00f3370f7c581157eefe",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_e3a64eb9014b418794f786650f81ade6",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"reconcile net income\"}"
+    }
+   ]
+  },
+  {
+   "observation": "85f6691130a59bc54dabd684a007d7a705572f227927dea491736f143b5a43cb",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2531f60513834fe8be6e7d4fcd1df9de",
+     "name": "get_outline",
+     "arguments": "{}"
+    }
+   ]
+  },
+  {
+   "observation": "efdd3cd79797a9012b4b1d5d81f39c010142ee9428189c8b0e6196cbf1cd7e2b",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_d8910ebe730b49acae9efebd4b93b7fd",
+     "name": "read_paragraphs",
+     "arguments": "{\"start_id\":\"P2178\",\"count\":10}"
+    }
+   ]
+  },
+  {
+   "observation": "4c059716eded5756b878aab9dbcf80c23478f1e3b3e89a2a90377428ffcd0dd3",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_12c97437aa4f4e6db0ce703e123ac514",
+     "name": "read_paragraphs",
+     "arguments": "{\"start_id\":\"P2188\",\"count\":10}"
+    }
+   ]
+  },
+  {
+   "observation": "dc4a1f7873b79877c421658639e7e197831cf3aa3e26aef2b2da4705d3123124",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_46f32801213e4564a9c8dfc11b095b9d",
+     "name": "read_paragraphs",
+     "arguments": "{\"start_id\":\"P2171\",\"count\":7}"
+    }
+   ]
+  },
+  {
+   "observation": "8ba36f995f50f9f515ad92223751932f19c71fccdec22d88a03ac8a9af2d8604",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_4c6c32333b3f4b80b3be611a28a96e94",
+     "name": "read_paragraphs",
+     "arguments": "{\"start_id\":\"P2198\",\"count\":3}"
+    }
+   ]
+  },
+  {
+   "observation": "6aa3a7a3052236d25964876c28aea3acb03bd171987f2cccf0733097b35ac6fc",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_3997770a5d514f81af9535719b8e41ce",
+     "name": "lookup_xbrl",
+     "arguments": "{\"concept\":\"NetCashProvidedByUsedInOperatingActivities\"}"
+    }
+   ]
+  },
+  {
+   "observation": "c56b4c85d8e5266e11c505d13ba366931e2bae64295463ec84e8fe8cdcb033ac",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1f9cc7ce6ed84cf687eef38695e0b8e5",
+     "name": "lookup_xbrl",
+     "arguments": "{\"concept\":\"ProfitLoss\"}"
+    }
+   ]
+  },
+  {
+   "observation": "a4d0102fde2c2639fec07cd55fd39034ddc44eed03f61395b7727abd4630ed68",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_266f256625ee4ed88e405a2b2f3113be",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"9,435\"}"
+    }
+   ]
+  },
+  {
+   "observation": "03b3461955e095ed5fe8abe898b44ba0abe08a0e05079269cd76ac26bd8e5147",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_37c3aaf7d0544c3491e86a5f007ba9c0",
+     "name": "read_paragraphs",
+     "arguments": "{\"start_id\":\"P1489\",\"count\":8}"
+    }
+   ]
+  },
+  {
+   "observation": "aa422ed4135c9afe1a1247dbad6d838406b56abcf04be906047c9e2d07606b9a",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_cc0f9edc624b4f1ca9ac2a061f4e9a28",
+     "name": "submit_findings",
+     "arguments": "{\"findings\":[{\"signal_id\":\"S1\",\"status\":\"explained\",\"cause\":\"The $29.444 billion bridge from net loss to operating cash flow primarily reflects $9.435 billion of EV impairments/program cancellation write-downs, $7.834 billion of depreciation and tooling amortization, and $3.572 billion of equity-method losses and impairments net of dividends. Working-capital changes included $10.103 billion from higher payables and accrued and other liabilities and $4.992 billion from lower wholesale and other finance receivables, partly offset by a $4.536 billion deferred tax benefit reversal and a $2.791 billion increase in accounts receivable and other assets.\",\"evidence\":[{\"paragraph_id\":\"P2177\",\"quote\":\"| Net income/(loss) | $ | 4,329 | | | $ | 5,894 | | | $ | (8,162) |\"},{\"paragraph_id\":\"P2178\",\"quote\":\"Depreciation and tooling amortization (Note 12 and Note 13)\"},{\"paragraph_id\":\"P2179\",\"quote\":\"| 7,690 | | | 7,567 | | | 7,834 |\"},{\"paragraph_id\":\"P2181\",\"quote\":\"EV asset impairment/program cancellation asset write-downs (including depreciation of $8,140) (Note 13)\"},{\"paragraph_id\":\"P2182\",\"quote\":\"| — | | | — | | | 9,435 |\"},{\"paragraph_id\":\"P2186\",\"quote\":\"Equity method investment (earnings)/losses and impairments in excess of dividends received (Note 14 and Note 23)\"},{\"paragraph_id\":\"P2187\",\"quote\":\"| (33) | | | (287) | | | 3,572 |\"},{\"paragraph_id\":\"P2193\",\"quote\":\"| Provision for/(Benefit from) deferred income taxes | (1,649) | | | 350 | | | (4,536) |\"},{\"paragraph_id\":\"P2194\",\"quote\":\"| Decrease/(Increase) in finance receivables (wholesale and other) | (4,827) | | | (4,299) | | | 4,992 |\"},{\"paragraph_id\":\"P2195\",\"quote\":\"| Decrease/(Increase) in accounts receivable and other assets | (2,620) | | | (2,497) | | | (2,791) |\"},{\"paragraph_id\":\"P2197\",\"quote\":\"| Increase/(Decrease) in accounts payable and accrued and other liabilities | 9,829 | | | 8,425 | | | 10,103 |\"},{\"paragraph_id\":\"P2199\",\"quote\":\"| Net cash provided by/(used in) operating activities | 14,918 | | | 15,423 | | | 21,282 |\"}],\"adjustment\":null}]}"
+    }
+   ]
+  }
+ ]
+}

@@ -43,6 +43,10 @@ from .tools import (
     baseline_valuation,
 )
 from .filing_analyst import run_filing_analyst
+from .anomaly_investigator import investigate
+from .evidence_gate import apply_adjustments
+from .filing_text import load_annual_report
+from .investigation_signals import detect_investigation_signals
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -108,8 +112,8 @@ def _get_llm(demo_mode: bool):
         return MockLLM()
 
     try:
-        from langchain_openai import ChatOpenAI
-        return ChatOpenAI(model="gpt-4o-mini", temperature=0, cache=False)
+        from .llm_client import chat_model, configured_model
+        return chat_model(configured_model())
     except Exception:
         return MockLLM()
 
@@ -178,6 +182,53 @@ def node_anomaly_scan(state: ValuationState) -> dict:
         "filing_evidence": evidence_for_filing(state["financials"], submissions),
         "trace": [f"[ANOMALY] Found {len(anomalies)} anomalies"],
     }
+
+
+def _financial_summary(financials: dict) -> str:
+    fins = financials.get("financials", {})
+    keys = ("revenue", "operating_income", "net_income", "income_tax_expense", "operating_cash_flow",
+            "free_cash_flow", "eps_basic", "weighted_average_basic_shares", "shares_outstanding")
+    lines = [f"Company: {financials.get('company_name', '')} ({financials.get('ticker', '')}), "
+             f"fiscal period ending {financials.get('period_end', '')}"]
+    # Only XBRL facts. A value supplemented from filing text (source_accession) is what the
+    # investigator has to find and cite itself, so it is left out.
+    lines += [f"  {key}: {fins[key]['value']:,} ({fins[key].get('xbrl_concept', '')})"
+              for key in keys
+              if fins.get(key, {}).get("value") is not None and not fins[key].get("source_accession")]
+    return "\n".join(lines)
+
+
+def node_investigate_anomalies(state: ValuationState) -> dict:
+    """Anomaly Investigator: bounded ReAct agent that explains signals from the 10-K text."""
+    financials = state["financials"]
+    raw = state["raw_edgar_data"]
+    signals = detect_investigation_signals(financials, state["historical"], raw)
+    trace = [f"[SIGNALS] {len(signals)} investigation signals"]
+    trace += [f"[SIGNAL] {s['id']} {s['kind']}: {s['observation']}" for s in signals]
+
+    document = None
+    if signals:
+        document, load_status = load_annual_report(raw, financials, demo_mode=state.get("demo_mode", False))
+        trace.append(f"[FILING] {load_status}")
+
+    llm = _get_llm(state.get("demo_mode", False))
+    model_name = None if isinstance(llm, MockLLM) else (
+        getattr(llm, "model_name", None) or getattr(llm, "model", None))
+    try:
+        result = investigate(signals, document, raw, financial_summary=_financial_summary(financials),
+                             model_name=model_name)
+    except Exception as error:
+        import traceback
+        traceback.print_exc()
+        result = {
+            "status": "failed", "reason": f"Investigator error: {type(error).__name__}: {error}",
+            "signals": signals, "document": document.metadata if document else None,
+            "findings": [], "rejected": [], "unresolved": [s["id"] for s in signals],
+            "tool_calls": 0, "trace": [f"[INVESTIGATOR] Failed: {type(error).__name__}: {error}"],
+        }
+    trace += result["trace"]
+    trace.append(f"[INVESTIGATOR] {result['status']}: {result['reason']}")
+    return {"investigation": result, "trace": trace}
 
 
 def node_filing_analyst(state: ValuationState, *, fixed_tools: bool = False) -> dict:
@@ -406,13 +457,32 @@ def node_valuation_engine(state: ValuationState) -> dict:
     elif sensitivity:
         trace.append(f"[EVIDENCE] Ran P/E sensitivity using {sensitivity['source']['id']}.")
     results["ratios"] = compute_ratios(financials)
+    normalized = _normalized_valuation(state, methods, assumptions)
+    if normalized:
+        trace.append(f"[NORMALIZED] Recomputed {len(normalized['results'])} methods with "
+                     f"{len(normalized['applied'])} verified filing adjustments")
     return {
         "valuation": results,
         "baseline": baseline_valuation(financials, state["historical"]),
         "valuation_method_errors": errors,
         "evidence_sensitivity": sensitivity,
+        "normalized_valuation": normalized,
         "trace": trace,
     }
+
+
+def _normalized_valuation(state: ValuationState, methods: list[str], assumptions: dict) -> dict:
+    """Recompute the plan's methods on financials adjusted by verified investigator findings."""
+    findings = state.get("investigation", {}).get("findings", [])
+    if not any(f.get("adjustment") for f in findings):
+        return {}
+    adjusted, applied = apply_adjustments(state["financials"], findings)
+    results, errors = {}, {}
+    for method in dict.fromkeys(m.lower() for m in methods):
+        output = (compute_dcf_from_financials(adjusted, assumptions) if method == "dcf"
+                  else compute_multiples(adjusted, method=method))
+        (errors if "error" in output else results)[method] = output.get("error", output)
+    return {"applied": applied, "results": results, "errors": errors}
 
 
 def node_report_writer(state: ValuationState) -> dict:
@@ -440,13 +510,19 @@ Assumptions:
 Anomalies:
 {json.dumps(anomalies, indent=2, default=str)}
 
+Anomaly investigation (findings verified against the 10-K; unresolved signals were not explained):
+{json.dumps(_investigation_for_report(state), indent=2, default=str)}
+
+Valuation on adjusted figures (only verified filing adjustments):
+{json.dumps(state.get("normalized_valuation", {}), indent=2, default=str)}
+
 Write a structured report with these sections:
 1. Executive Summary
 2. Company Overview and Classification
 3. Methodology
 4. Key Financial Metrics
 5. Valuation Analysis (methods with computed results)
-6. Risk Factors and Anomalies
+6. Risk Factors and Anomalies (state which signals were explained, with the cited filing section, and which remain unresolved)
 7. Conclusion
 
 Use only numbers and valuation methods with computed results. This is for educational purposes."""
@@ -460,7 +536,8 @@ Use only numbers and valuation methods with computed results. This is for educat
         print(f"Report Writer error: {type(e).__name__}: {e}")
         traceback.print_exc()
         # Generate a deterministic report
-        report = _generate_fallback_report(ticker, financials, valuation, assumptions, anomalies)
+        report = _generate_fallback_report(ticker, financials, valuation, assumptions, anomalies,
+                                           _investigation_for_report(state))
 
     is_baseline = assumptions.get("is_baseline_fallback", False)
     if is_baseline:
@@ -472,7 +549,21 @@ Use only numbers and valuation methods with computed results. This is for educat
     }
 
 
-def _generate_fallback_report(ticker, financials, valuation, assumptions, anomalies):
+def _investigation_for_report(state: ValuationState) -> dict:
+    investigation = state.get("investigation") or {}
+    return {
+        "status": investigation.get("status", "not_run"),
+        "summary": investigation.get("reason", ""),
+        "signals": [{"id": s["id"], "kind": s["kind"], "observation": s["observation"]}
+                    for s in investigation.get("signals", [])],
+        "findings": [{"signal_id": f["signal_id"], "status": f["status"], "cause": f.get("cause", ""),
+                      "sections": sorted({e["section"] for e in f.get("evidence", [])}),
+                      "adjustment": f.get("adjustment")} for f in investigation.get("findings", [])],
+        "unresolved": investigation.get("unresolved", []),
+    }
+
+
+def _generate_fallback_report(ticker, financials, valuation, assumptions, anomalies, investigation=None):
     """Generate a deterministic report when LLM is unavailable."""
     fins = financials.get("financials", {})
     rev = fins.get("revenue", {}).get("value", 0)
@@ -512,11 +603,26 @@ This report summarizes valuation results for {ticker} based on SEC EDGAR filings
 ## Anomalies
 {len(anomalies)} anomalies detected during analysis.
 
+## Anomaly Investigation
+{_investigation_text(investigation)}
+
 ## Risk Factors
 Key risks include market competition, regulatory changes, and macroeconomic conditions.
 
 ## Disclaimer
 This is an automated analysis for educational purposes. Not investment advice."""
+
+
+def _investigation_text(investigation: dict | None) -> str:
+    if not investigation or not investigation.get("signals"):
+        return "No investigation signals were raised."
+    lines = [investigation.get("summary", "")]
+    for finding in investigation.get("findings", []):
+        sections = ", ".join(finding["sections"]) or "no filing evidence"
+        lines.append(f"- {finding['signal_id']} {finding['status']}: {finding['cause']} ({sections})")
+    if investigation.get("unresolved"):
+        lines.append(f"- Unresolved: {', '.join(investigation['unresolved'])}. Results use the reported figures.")
+    return "\n".join(lines)
 
 
 def node_gate_g3(state: ValuationState) -> dict:
@@ -576,7 +682,7 @@ def build_valuation_graph(*, fixed_tool_comparison: bool = False) -> StateGraph:
 
     Flow:
       fetch_edgar → normalize_xbrl → gate_g1 → anomaly_scan →
-      filing_analyst → assumption_generator → gate_g2 →
+      investigate_anomalies → filing_analyst → assumption_generator → gate_g2 →
       (fix_assumptions ⟲ | baseline_fallback | valuation_engine) →
       report_writer → gate_g3 → END
     """
@@ -591,12 +697,14 @@ def build_valuation_graph(*, fixed_tool_comparison: bool = False) -> StateGraph:
         graph.add_node("normalize_xbrl", node_normalize_xbrl)
         graph.add_node("gate_g1", node_gate_g1)
         graph.add_node("anomaly_scan", node_anomaly_scan)
+        graph.add_node("investigate_anomalies", node_investigate_anomalies)
         graph.set_entry_point("fetch_edgar")
         graph.add_edge("fetch_edgar", "normalize_xbrl")
         graph.add_edge("normalize_xbrl", "gate_g1")
         graph.add_conditional_edges("gate_g1", should_continue_after_g1,
                                     {"anomaly_scan": "anomaly_scan", END: END})
-        graph.add_edge("anomaly_scan", "filing_analyst")
+        graph.add_edge("anomaly_scan", "investigate_anomalies")
+        graph.add_edge("investigate_anomalies", "filing_analyst")
     graph.add_node("assumption_generator", node_assumption_generator)
     graph.add_node("gate_g2", node_gate_g2)
     graph.add_node("fix_assumptions", node_fix_assumptions)
@@ -658,6 +766,8 @@ def run_valuation(ticker: str, *, demo_mode: bool | None = None) -> dict:
         "baseline": {},
         "valuation_method_errors": {},
         "evidence_sensitivity": {},
+        "investigation": {},
+        "normalized_valuation": {},
         "report": "",
         "iteration": 0,
         "trace": [],
@@ -678,6 +788,7 @@ def _comparison_input(reference: ValuationState) -> ValuationState:
         "historical": reference["historical"],
         "anomalies": reference["anomalies"],
         "filing_evidence": reference.get("filing_evidence", []),
+        "investigation": reference.get("investigation", {}),
         "iteration": 0,
         "trace": [],
     }

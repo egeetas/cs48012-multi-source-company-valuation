@@ -435,3 +435,27 @@ class TestBaselineValuation:
         # Historical CAGR ≈ 9.8%, faded = 6.9%
         assert growth < 0.10, "Baseline should use conservative faded growth"
         assert growth > 0.03, "But not unreasonably low"
+
+
+def test_latest_annual_uses_the_tag_with_the_newest_year_and_skips_quarters():
+    """Companies switch XBRL tags (Boeing after 2019); 10-K filings also tag quarterly figures."""
+    from src.tools import normalize_xbrl
+
+    def fact(start, end, val, filed):
+        return {"start": start, "end": end, "val": val, "form": "10-K", "filed": filed}
+
+    us_gaap = {
+        "RevenueFromContractWithCustomerExcludingAssessedTax": {"units": {"USD": [
+            fact("2019-01-01", "2019-12-31", 76.6e9, "2020-01-31")]}},
+        "Revenues": {"units": {"USD": [
+            fact("2024-01-01", "2024-12-31", 66.5e9, "2025-02-03"),
+            fact("2024-01-01", "2024-12-31", 66.6e9, "2026-01-30"),   # restated comparative
+            fact("2025-10-01", "2025-12-31", 23.9e9, "2026-01-30"),   # fourth quarter
+            fact("2025-01-01", "2025-12-31", 89.5e9, "2026-01-30"),
+        ]}},
+    }
+    raw = {"raw_facts": {"facts": {"us-gaap": us_gaap}}}
+    revenue = normalize_xbrl(raw)["financials"]["revenue"]
+    assert (revenue["value"], revenue["period_end"], revenue["xbrl_concept"]) == (89.5e9, "2025-12-31", "Revenues")
+    assert get_metric_history(raw, "revenue") == [{"period_end": "2025-12-31", "value": 89.5e9},
+                                                  {"period_end": "2024-12-31", "value": 66.6e9}]

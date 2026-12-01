@@ -216,6 +216,72 @@ def gate_badge(violations: list, gate_name: str) -> str:
         return f'<span class="badge-fail">❌ {gate_name}: {len(violations)} violation(s)</span>'
 
 
+def show_investigation(result: dict) -> None:
+    investigation = result.get("investigation") or {}
+    signals = investigation.get("signals", [])
+    st.markdown("#### 🔎 Anomaly Investigation")
+    st.caption("Code detects where the XBRL figures disagree. The ReAct investigator searches the 10-K for the "
+               "cause. The evidence gate (GE) accepts a finding only if its quotes are verbatim text the agent "
+               "retrieved and any adjustment amount is stated in them.")
+    if not signals:
+        st.success("No investigation signals. The valuation uses the reported figures.")
+        return
+
+    status = investigation.get("status", "not_run")
+    document = investigation.get("document") or {}
+    cols = st.columns(4)
+    cols[0].metric("Signals", len(signals))
+    cols[1].metric("Explained (verified)", len(signals) - len(investigation.get("unresolved", [])))
+    cols[2].metric("Investigator tool calls", investigation.get("tool_calls", 0))
+    cols[3].metric("Status", status)
+    if document.get("url"):
+        st.markdown(f"Source: [{document['form']} {document['accession']}]({document['url']})")
+    if status != "completed":
+        st.warning(investigation.get("reason", ""))
+
+    findings = {f["signal_id"]: f for f in investigation.get("findings", [])}
+    for signal in signals:
+        finding = findings.get(signal["id"])
+        explained = finding and finding["status"] == "explained"
+        icon = "✅" if explained else "❓"
+        with st.expander(f"{icon} {signal['id']} · {signal['kind'].replace('_', ' ')} · {signal['severity']}",
+                         expanded=True):
+            st.markdown(f"**Observed:** {signal['observation']}")
+            st.markdown(f"**Question:** {signal['question']}")
+            if not finding:
+                st.markdown("_Unresolved. The valuation uses the reported figures for this item._")
+                continue
+            st.markdown(f"**Finding ({finding['status']}):** {finding.get('cause', '')}")
+            for item in finding.get("evidence", []):
+                st.markdown(f"> {item['quote']}\n\n— {item['section']} (`{item['paragraph_id']}`)")
+            if finding.get("adjustment"):
+                st.markdown(f"**Verified adjustment:** `{json.dumps(finding['adjustment'])}`")
+
+    for rejection in investigation.get("rejected", []):
+        st.error(f"GE rejected {rejection['signal_id']}: {rejection['reason']}")
+
+    normalized = result.get("normalized_valuation") or {}
+    if normalized:
+        st.markdown("##### Reported vs adjusted figures")
+        reported = result.get("valuation", {})
+        rows = []
+        for method, output in normalized["results"].items():
+            def per_share(entry):
+                value = entry.get("equity_value_per_share", entry.get("implied_share_price", entry.get("implied_per_share")))
+                return f"${value:,.2f}" if value is not None else "—"
+            rows.append({"Method": method.upper(), "Reported figures": per_share(reported.get(method, {})),
+                         "Adjusted figures": per_share(output)})
+        st.table(rows)
+        for item in normalized["applied"]:
+            st.caption(f"{item['signal_id']}: {item['metric']} {item['before']} → {item['after']} "
+                       f"(source {item['source']})")
+
+    trace = investigation.get("trace", [])
+    with st.expander("Investigator trace"):
+        for line in trace:
+            st.markdown(f"▸ `{line}`")
+
+
 def show_filing_recovery_comparison(result: dict, can_compare: bool) -> None:
     st.markdown("#### Agentic test · Recover a missed 10-K disclosure")
     st.caption("Both workflows get the same SEC figures and filing excerpt. The test removes the broad keywords "
@@ -346,9 +412,14 @@ if "result" in st.session_state:
     st.divider()
 
     # ── Tabs ─────────────────────────────────────────────
-    comparison_tab, tab5, tab1, tab2, tab3, tab4, tab6 = st.tabs([
-        "Baseline Comparison", "Pipeline Trace", "Financials", "Analysis", "Valuation", "Report", "Raw Data"
+    comparison_tab, investigation_tab, tab5, tab1, tab2, tab3, tab4, tab6 = st.tabs([
+        "Baseline Comparison", "Anomaly Investigation", "Pipeline Trace", "Financials", "Analysis",
+        "Valuation", "Report", "Raw Data"
     ])
+
+    # ── Anomaly Investigation ────────────────────────────
+    with investigation_tab:
+        show_investigation(result)
 
     # ── Tab 1: Financials ────────────────────────────────
     with tab1:

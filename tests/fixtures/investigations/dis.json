@@ -1,0 +1,202 @@
+{
+ "case": "DIS FY2026",
+ "model": "gpt-6.2-sol",
+ "recorded": "2026-12-01",
+ "outcome": {
+  "status": "completed",
+  "tool_calls": 13,
+  "usage": {
+   "input_tokens": 58270,
+   "output_tokens": 1110
+  },
+  "grades": [
+   {
+    "kind": "below_operating_line_gap",
+    "signal_id": "S1",
+    "grade": "correct",
+    "reason": "explained, no adjustment",
+    "required": true
+   }
+  ],
+  "findings": [
+   {
+    "signal_id": "S1",
+    "status": "explained",
+    "cause": "The main driver was the $4.992 billion swing from a 2025 tax benefit to 2026 tax expense: the prior year benefited from the one-time Hulu tax reclassification and favorable resolution of a prior-year tax matter, partly offset by a Star India tax charge, while 2026 included discrete Fubo and NFL transaction tax charges. The reported operating starting point is segment operating income; higher restructuring and impairment charges widened its bridge to pretax income, while lower corporate expenses, India JV losses, net interest, acquisition amortization and noncontrolling-interest attribution partly offset the pressure; the specific transaction and tax-resolution effects are not recurring, unlike ordinary tax, interest and other ongoing bridge categories.",
+    "adjustment": null,
+    "evidence": [
+     "P0771",
+     "P0820",
+     "P0821",
+     "P0822",
+     "P2813",
+     "P2175",
+     "P2176",
+     "P2178",
+     "P2180",
+     "P2183",
+     "P2185",
+     "P0829"
+    ]
+   }
+  ]
+ },
+ "steps": [
+  {
+   "observation": "94c5f833f83d0d411c8a58ae6b51299c689b161def6202005ba8ee41882d01d6",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_085a9006753540de816ea71ce985352e",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"effective income tax rate\",\"section\":\"Item 7\"}"
+    }
+   ]
+  },
+  {
+   "observation": "725dd3220bf3f6caf28febb8770e66f54e816aa9d5a571d6bf746693daf75442",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_32bf16a771114ab1abe4952cf7584704",
+     "name": "read_paragraphs",
+     "arguments": "{\"start_id\":\"P0820\",\"count\":10}"
+    }
+   ]
+  },
+  {
+   "observation": "5db54f3853ff5e5a132bce009d8f11b119029d13030dbb3cc78e1e7c46e9dbc2",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_12a80af4215c48aeb35e776cf4f87fb5",
+     "name": "read_paragraphs",
+     "arguments": "{\"start_id\":\"P0791\",\"count\":10}"
+    }
+   ]
+  },
+  {
+   "observation": "79e0f9ae551a0b6531b1d78d53c56f9d102cc12af3e0c9237f603dc214324999",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_c168667146964202b694628c7e6b1a57",
+     "name": "read_paragraphs",
+     "arguments": "{\"start_id\":\"P0801\",\"count\":10}"
+    }
+   ]
+  },
+  {
+   "observation": "66eec9d4df813f41ca647946a3813f0fa7b22578784dcc8f9a41ee5980971215",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_405e1f4c8e5547c6b6d11385eb79bc29",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"19,728\"}"
+    }
+   ]
+  },
+  {
+   "observation": "27110496b9425722affee37a155f22f0771be7ef9a6f943eb88d9608dd4f9a7f",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_8b81af171b1b4e698c86b9e21b2eccb5",
+     "name": "read_paragraphs",
+     "arguments": "{\"start_id\":\"P2174\",\"count\":10}"
+    }
+   ]
+  },
+  {
+   "observation": "2d1569db6646d914777fb98a9e9114699ecd21df4dd1c0c78dca5d4611888e7c",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_c0d8f92ed6d24367ba0133774137ae03",
+     "name": "read_paragraphs",
+     "arguments": "{\"start_id\":\"P2184\",\"count\":10}"
+    }
+   ]
+  },
+  {
+   "observation": "e8cd9d12d475a9bb6514a489be65ebb7699b8c7f96646a07fc4bf425ae225ddf",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_36840c1fa6314895892129b781660346",
+     "name": "lookup_xbrl",
+     "arguments": "{\"concept\":\"IncomeTaxExpenseBenefit\"}"
+    }
+   ]
+  },
+  {
+   "observation": "28a4724c98b3afec8caf062d0a831393b7de23393167d8d085c67026289bf2b1",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_546c7c1bd63b49ad8cf3aa7d29cdbbfa",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"tax classification\",\"section\":\"Note\"}"
+    }
+   ]
+  },
+  {
+   "observation": "da1e1dbd1d3f4d7a5bedf37613220fdf7d998c366f93550efcac424b1fd05e11",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2b715f3dce7047868498af339f75239e",
+     "name": "search_filing",
+     "arguments": "{\"query\":\"tax benefit\"}"
+    }
+   ]
+  },
+  {
+   "observation": "fbcb227f4474f07d7718ecf880e6e912d2f1362c4bdb492aa2f9e1d2df7e6276",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_e6d35b20e205483e851ba60f0ef7e45e",
+     "name": "read_paragraphs",
+     "arguments": "{\"start_id\":\"P2813\",\"count\":8}"
+    }
+   ]
+  },
+  {
+   "observation": "6c24592ad0d1676032f1d09562ba6e216ee543967c07330090912e74d126e01c",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_83939f21200546d0a51802c838c77e3b",
+     "name": "lookup_xbrl",
+     "arguments": "{\"concept\":\"IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest\"}"
+    }
+   ]
+  },
+  {
+   "observation": "0f0ef1f7b9be6382ed057864ebfa469ae8841aad966de7dfdc63ea284af9a77b",
+   "tool_choice": "required",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_6b0b7e214a8a4caa849b45c53eff17eb",
+     "name": "submit_findings",
+     "arguments": "{\"findings\":[{\"signal_id\":\"S1\",\"status\":\"explained\",\"cause\":\"The main driver was the $4.992 billion swing from a 2025 tax benefit to 2026 tax expense: the prior year benefited from the one-time Hulu tax reclassification and favorable resolution of a prior-year tax matter, partly offset by a Star India tax charge, while 2026 included discrete Fubo and NFL transaction tax charges. The reported operating starting point is segment operating income; higher restructuring and impairment charges widened its bridge to pretax income, while lower corporate expenses, India JV losses, net interest, acquisition amortization and noncontrolling-interest attribution partly offset the pressure; the specific transaction and tax-resolution effects are not recurring, unlike ordinary tax, interest and other ongoing bridge categories.\",\"evidence\":[{\"paragraph_id\":\"P0771\",\"quote\":\"The net income and EPS decreases were due to the comparison to tax benefits recognized in the prior year related to a change in Hulu’s U.S. income tax classification and a favorable resolution of a tax matter, partially offset by higher operating income at Experiences and Entertainment in the current year and the comparison to a charge for a payment to acquire Hulu in the prior year (Hulu Charge).\"},{\"paragraph_id\":\"P0820\",\"quote\":\"The effective income tax rate was 25.1% in the current year compared to negative 11.9% in the prior year.\"},{\"paragraph_id\":\"P0821\",\"quote\":\"The current year included an unfavorable impact of approximately 3 percentage points from non-cash tax charges in connection with the Fubo and NFL Transactions.\"},{\"paragraph_id\":\"P0822\",\"quote\":\"The prior year included a favorable impact of approximately 26 percentage points from a non-cash tax benefit recognized upon a change in Hulu’s U.S. income tax classification and a favorable impact of approximately 10 percentage points from adjustments related to prior-year tax matters, partially offset by a non-cash tax charge of approximately 2 percentage points in connection with the Star India Transaction.\"},{\"paragraph_id\":\"P2813\",\"quote\":\"At the close of the transaction, Hulu’s U.S. income tax classification changed, and the Company recognized a non-cash tax benefit of approximately $3.3 billion.\"},{\"paragraph_id\":\"P2175\",\"quote\":\"| Segment operating income | $ | 19,728 | | | $ | 17,551 | | | $ | 15,601 |\"},{\"paragraph_id\":\"P2176\",\"quote\":\"| Corporate and unallocated shared expenses | (1,461) | | | (1,646) | | | (1,435) |\"},{\"paragraph_id\":\"P2178\",\"quote\":\"| (158) | | | (202) | | | — |\"},{\"paragraph_id\":\"P2180\",\"quote\":\"| (1,456) | | | (819) | | | (3,595) |\"},{\"paragraph_id\":\"P2183\",\"quote\":\"| Interest expense, net | (1,157) | | | (1,305) | | | (1,260) |\"},{\"paragraph_id\":\"P2185\",\"quote\":\"| (1,284) | | | (1,576) | | | (1,677) |\"},{\"paragraph_id\":\"P0829\",\"quote\":\"The decrease in net income attributable to noncontrolling interests was due to the comparison to the Hulu Charge in the prior year, partially offset by the impact of the NFL Transaction in the current year.\"}],\"adjustment\":null}]}"
+    }
+   ]
+  }
+ ]
+}
